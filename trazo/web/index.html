@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="session" content="__TOKEN__">
+<title>Trazo · Estudio local</title>
+<link rel="icon" href="/mark.svg">
+<link rel="stylesheet" href="/studio.css">
+<script type="module" src="/app.js"></script>
+</head>
+<body>
+<header>
+ <div class="logo"><img src="/mark.svg" width="33" height="33" alt="">Trazo</div>
+ <nav aria-label="Herramientas">
+  <button data-view="pdf" aria-current="page"><i data-i="copy"></i>Editor PDF</button>
+  <button data-view="record"><i data-i="screen"></i>Grabador</button>
+  <button data-view="tools"><i data-i="grid"></i>Más herramientas</button>
+ </nav>
+ <div class="right"><span id="local"><i data-i="lock"></i>Solo en este equipo</span><button class="record" id="goCapture"><b></b>Preparar captura</button>
+ <div id="running" hidden><span id="timer" role="timer">00:00</span><button id="pause">Pausar</button><button id="stop">Detener</button></div></div>
+</header>
+<div id="message" role="status" aria-live="polite" hidden></div>
+<main>
+ <article>
+ <section id="pdf">
+  <div class="heading">
+   <div><small>MESA DE TRABAJO</small><h1>Ordenar escaneo</h1></div>
+   <label class="example"><i data-i="spark"></i><select aria-label="Ejemplo" id="example"><option value="">Ejemplo</option><option value="2">4 páginas</option><option value="3">6 páginas</option><option value="x">Falta una cara</option><option value="clear">Limpiar mesa</option></select></label>
+  </div>
+  <div class="files">
+   <button class="file" id="front"><b>A</b><span>Anversos<em>Elegir PDF</em></span><i data-i="upload"></i></button>
+   <button class="file" id="back"><b>B</b><span>Reversos<em>Elegir PDF</em></span><i data-i="upload"></i></button>
+   <input type="file" id="pick" accept=".pdf,application/pdf" hidden>
+  </div>
+  <div class="bar">
+   <button id="mix" class="primary"><i data-i="mix"></i>Intercalar</button>
+   <label><input type="checkbox" checked id="reverse">Invertir reversos</label>
+   <button class="subtle" id="undo"><i data-i="undo"></i>Deshacer</button>
+  </div>
+  <div class="board">
+   <div class="line"><strong id="count">Páginas</strong><span id="sheetStatus">Vista previa</span></div>
+   <div class="pages" id="pages"></div>
+   <div class="line base"><span id="boardHint">Arrastra una página o usa sus controles para moverla.</span>
+   <button id="save" class="dark"><i data-i="download"></i>Guardar copia</button></div>
+   <div id="verified" hidden></div>
+  </div>
+  <details class="help"><summary>Cómo preparar las dos pilas</summary>
+  <p>Escanea primero los frentes. Si los reversos vienen desde la última hoja, deja marcada la inversión. Al intercalar se parte de las pilas originales. Los giros y cambios manuales se aplican después. Si editas un solo PDF, puedes guardarlo sin intercalar.</p>
+  <p>Usa escaneos de confianza sin firmas ni formularios activos. Límite de 32 MiB por archivo y 250 páginas de salida. La comprobación visual emplea imágenes reducidas. Revisa el archivo final antes de utilizarlo.</p></details>
+ </section>
+ <section id="record" hidden>
+  <div class="heading"><div><small>CAPTURA DE PANTALLA</small><h1>Enseñar una tarea</h1></div></div>
+  <p>Elige una pestaña o una ventana. La vista previa te permite cubrir zonas antes de grabar. El sonido y el teclado quedan fuera.</p>
+  <div class="bar wrap"><button id="choose" class="primary"><i data-i="screen"></i>Elegir ventana</button><button id="discard" disabled>Descartar toma</button><button id="importBtn">Abrir video</button><input id="importVideo" type="file" hidden accept="video/webm,video/mp4"></div>
+  <div class="monitor" id="monitor"><canvas id="screen" width="960" height="540" hidden aria-label="Vista de la ventana elegida"></canvas>
+   <div id="noSource"><i data-i="screen"></i><h2>Sin ventana seleccionada</h2>Tu grabación se queda en la memoria de esta pestaña.</div>
+  </div>
+  <div id="privacy" hidden><p>Arrastra sobre la imagen para cubrir un área fija. Si cambia el contenido debajo de la máscara, pausa y revisa. El cambio de resolución detiene la toma.</p>
+   <div class="bar wrap"><button id="maskReset">Borrar máscaras</button><button class="dark" id="begin">Iniciar grabación</button></div></div>
+  <div class="line wrap"><span id="state" role="status">Esperando selección</span><span id="maskCount"></span></div>
+  <label class="checkline"><input type="checkbox" id="detect" checked>Marcar cambios visuales para revisión</label>
+  <p>Trazo identifica las acciones de su editor. En otras ventanas marca cambios de imagen. Reproduce el fragmento y describe el control que usaste. Evita ventanas con contenido privado, notificaciones y títulos sensibles.</p>
+  <details class="help"><summary>Importar acciones de Windows</summary>
+   <p>Abre el complemento opcional Controles, inicia la captura y activa la ventana deseada. Guarda los eventos al terminar. Aquí se admiten hasta 150 acciones de botones o menús conocidos. Revisa cada una antes de crear la guía.</p>
+   <button id="loadEvents">Importar controles JSON</button><input id="eventFile" type="file" hidden accept=".json">
+  </details>
+  <h2>Tomas de la sesión</h2><div id="clips"></div>
+ </section>
+ <section id="tools" hidden>
+  <div class="heading"><div><small>UTILIDADES LOCALES</small><h1>Más herramientas</h1></div></div>
+  <label class="field">Elige una operación<select id="tool">
+   <option value="compare">Comparar dos PDF</option><option value="fields">Comparar campos de formulario</option>
+   <option value="bookmarks">Separar por marcadores</option><option value="patch">Buscar separadores Patch T</option>
+   <option value="sound">Escuchar una serie CSV</option><option value="issue">Crear una incidencia de ejemplo</option></select></label>
+  <form id="utility"><p id="explain"></p><div id="toolInputs"></div><div class="bar wrap"><button class="primary" type="submit">Analizar</button><button type="button" id="getResult" hidden>Descargar</button></div></form>
+  <div id="result"></div>
+ </section>
+ </article>
+ <aside>
+  <div class="line"><h2>Secuencia <span id="amount">0</span></h2><button id="reset" class="subtle">Vaciar</button></div>
+  <p>Las acciones del editor se añaden aquí. Puedes cambiar el texto y el orden.</p>
+  <form id="noteForm"><input aria-label="Nuevo paso" id="note" placeholder="Escribe un paso…" maxlength="360" required><button aria-label="Añadir paso" class="dark"><i data-i="plus"></i></button></form>
+  <div id="target" hidden></div>
+  <div id="timeline"></div>
+  <div class="asideEnd"><button id="build" class="dark"><i data-i="code"></i>Crear habilidad<i data-i="arrow"></i></button>
+  <p>Exporta SKILL.md, guía o ZIP sin incluir videos ni documentos.</p></div>
+ </aside>
+</main>
+<dialog id="export">
+ <div class="line"><h2>Revisar habilidad</h2><button id="close" aria-label="Cerrar"><i data-i="x"></i></button></div>
+ <form id="spec">
+  <label class="field">Nombre de carpeta<input id="slug" value="intercalar-escaneos" required maxlength="64" pattern="[a-z0-9]+(\-[a-z0-9]+)*"></label>
+  <label class="field">Tarea que activa la habilidad<input id="goal" required maxlength="180" value="Intercalar un expediente escaneado por ambas caras"></label>
+  <label class="field">Cómo comprobar el resultado<textarea required id="check" maxlength="260">Comprobar el orden de las caras y el total de páginas de la copia.</textarea></label>
+  <label class="checkline"><input type="checkbox" id="recipe">Incluir el programa para repetir esta intercalación con otros PDF</label><p id="recipeWhy"></p>
+  <label class="checkline"><input type="checkbox" id="reviewed" required>Revisé los pasos y sustituí los datos privados por parámetros como {{entrada}}.</label>
+  <button type="submit" class="primary">Generar vista previa</button>
+ </form>
+ <p id="specError" role="alert"></p>
+ <div id="downloads" hidden>
+  <p id="manifest"></p><pre id="preview"></pre>
+  <div class="bar wrap"><button id="zip" class="dark">ZIP completo</button><button id="md">SKILL.md</button><button id="guide">Guía</button><button id="keys">Teclado</button></div>
+ </div>
+</dialog>
+</body></html>
