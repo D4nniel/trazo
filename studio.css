@@ -153,3 +153,6 @@ nav a{text-align:center}
 .learn .portable{display:flex;align-items:center;gap:15px;flex-wrap:wrap;margin-top:22px}
 .learn .portable a{font-weight:600;text-decoration:underline;text-underline-offset:3px}
 .learn .portable a:first-child{color:#155943}
+
+@media(min-width:791px) and (max-width:1050px){nav{gap:12px}.nav{gap:16px}.links{gap:10px}nav a{font-size:14px}}
+@media(max-width:485px){nav{display:grid;grid-template-columns:1fr 1fr;row-gap:4px}nav a{padding:9px 4px}nav a[aria-current=page]{background:#f2f6f9;border-radius:7px}nav a[aria-current=page]:after{display:none}}
