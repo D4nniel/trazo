@@ -2,7 +2,7 @@ import argparse
 import json
 from pathlib import Path
 from . import __version__
-from .replay import replay, save_new
+from .replay import replay, save_new, read_layout
 from .skills import demo_spec, skill_files, verify
 from .incident import trial, report
 from .examples import stacks
@@ -24,6 +24,9 @@ def demo(folder):
         if not missing:
             check = replay(dest/"anversos.pdf", dest/"reversos.pdf", dest/"copia.pdf")
             save_new(dest/"verificacion.json", json.dumps(check,indent=2).encode())
+    layout = dict(schema="trazo-pdf/1", mode="positions", counts=[2,2],
+                  order=[[1,1,180],[1,0,180],[0,0,0]])
+    save_new(folder/"seleccion.json", json.dumps(layout, indent=2).encode())
     save_new(folder/"incidencia.md", report().encode("utf-8"))
     return verify(folder/spec['slug'])
 
@@ -44,9 +47,12 @@ def main():
         if op == "reproduce":
             p.add_argument("--bug", action="store_true")
     r = sub.add_parser("replay")
-    for key in ["front", "back", "output"]:
-        r.add_argument(key)
-    r.add_argument("--direct", action="store_true")
+    r.add_argument("front")
+    r.add_argument("back",nargs="?")
+    r.add_argument("output")
+    opts=r.add_mutually_exclusive_group()
+    opts.add_argument("--direct", action="store_true")
+    opts.add_argument("--layout",type=Path)
     from .extras import add_commands, command
     add_commands(sub)
     args = parser.parse_args()
@@ -66,7 +72,18 @@ def main():
     elif args.op == "reproduce":
         result = trial(missing=args.missing, bug=args.bug)
     elif args.op == "replay":
-        result = replay(args.front, args.back, args.output, not args.direct)
+        try:
+            layout = read_layout(args.layout) if args.layout else None
+            if args.layout and layout is None:
+                raise ValueError("Revisa la plantilla.")
+            result = replay(args.front, args.back, args.output, not args.direct, layout)
+        except Exception as exc:
+            error = "Revisa los PDF, la plantilla y los permisos."
+            if isinstance(exc, FileExistsError):
+                error = "La salida ya existe. Elige una ruta nueva."
+            elif type(exc) is ValueError and str(exc).startswith(("Pilas incompatibles (","Los tamaños no coinciden")):
+                error = str(exc)
+            parser.exit(2, f"Revisión necesaria. {error}\n")
     else:
         result = command(args)
     print(json.dumps(result, indent=2, ensure_ascii=False))

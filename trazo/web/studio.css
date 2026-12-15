@@ -1,5 +1,37 @@
 *{box-sizing:border-box} [hidden]{display:none!important}
 #message{pointer-events:none}
+@media(max-width:540px){
+ #pdf>.bar{display:grid;grid-template-columns:1fr 1fr}
+ #pdf>.bar .subtle{margin:0;justify-content:center}
+ #pdf>.bar label{justify-content:center}
+ #pdf>.bar #redo i{display:none}
+}
+#redo i{transform:scaleX(-1)}
+.editbar,.viewerBar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:12px 0}
+.editbar button,.barselect{padding:0 12px;min-height:36px;font-size:13px;font-weight:600}
+.barselect{border:1px solid var(--line);background:white;border-radius:9px;gap:7px;padding-right:7px}
+.barselect select{border:none;background:none;padding:0 3px;min-height:32px;font-size:13px}
+#templateBtn{margin-left:auto;background:#eef4fd;border-color:#cedeef;color:#234f86}
+.paper{cursor:zoom-in}
+.paper:hover{outline:2px solid #3872bc;outline-offset:3px}
+#viewer{width:min(1060px,96vw);padding:17px 21px}
+#viewer button,.line button[aria-label^=Cerrar]{padding:0 10px}
+#viewer .viewerBar #zoom{margin-left:auto}
+#numberPage{font-size:14px;font-variant-numeric:tabular-nums}
+#magnifier{background:#e2e9ee;border:1px solid #c6d2da;overflow:auto;max-height:65vh;border-radius:8px}
+#large{display:block;margin:auto;max-width:100%;max-height:64vh;object-fit:contain}
+#viewInfo{margin:7px 0 0}
+.templateExample{padding:14px;background:#ebf2f9;border-radius:9px;font-size:14px}
+#patternText,#rangeInfo{white-space:pre-wrap;overflow-wrap:anywhere}
+#markBar span{color:#536374;font-size:13px}
+#drafts{padding:11px 0;font-size:14px;line-height:1.5}
+#drafts summary{font-weight:600;color:#285182;cursor:pointer}
+#drafts button{font-size:13px;padding:0 10px}
+#drafts .bar{gap:6px}
+#drafts p{font-size:13px}
+#patterns,#picker{width:min(560px,94vw)}
+.step textarea{overflow-wrap:anywhere}
+@media(max-width:660px){.editbar{display:grid;grid-template-columns:1fr 1fr;gap:7px}.editbar button,.barselect{min-width:0;padding:0 6px;justify-content:center}#templateBtn{margin:0}.barselect i{display:none}#viewer .viewerBar #zoom{margin-left:0}#pdf>.bar{gap:9px}#pdf>.bar #undo{margin-left:0}#pdf>.bar .subtle{padding:0 6px;min-height:32px}}
 :root{--ink:#1b2936;--soft:#546477;--line:#d5dce1;--accent:#e95230;--peach:#ff7959;--blue:#2458a6;--paper:#f6f7f5;font:15px/1.48 "Segoe UI",Arial,sans-serif;color:var(--ink);background:var(--paper);accent-color:#b43a22}
 body,h1,h2,p{margin:0}h1{font-size:clamp(28px,2.6vw,40px);line-height:1.15;letter-spacing:-1.4px;font-weight:680}h2{font-size:21px;letter-spacing:-.6px}small,.tag,#timer,#maskCount{font:600 11px/1.5 Consolas,monospace;letter-spacing:1.4px}small{display:block;margin-bottom:5px;color:#9a412e}p{color:var(--soft);margin:10px 0 16px;font-size:14px}
 button,select,input,textarea{font:inherit;color:inherit;min-width:0}

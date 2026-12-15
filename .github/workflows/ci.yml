@@ -18,10 +18,22 @@ jobs:
         with:
           python-version: '3.12'
       - run: python tools/guard.py
-      - run: 'python -m pip install --only-binary=:all: -r requirements.txt'
+      - run: 'python -m pip install --only-binary=:all: -r requirements-test.txt'
+      - run: python -m pip check
       - run: python -m unittest discover -v
       - run: python -m trazo parity README.md README.en.md
       - run: python tools/smoke.py
+      - name: Export reviewed skills in a clean Chrome profile
+        run: python -m tests.browser
+      - name: Replay actual downloads and verify safe stops
+        run: |
+          python -m tests.handoff
+          python tools/guard.py --skill output/qa/skill.zip
+          python tools/guard.py --skill output/qa/edicion.zip
+          echo '### Trazo · reproducible checks' >> "$GITHUB_STEP_SUMMARY"
+          echo '- Replayed the browser download on 6, 8 and 200 pages.' >> "$GITHUB_STEP_SUMMARY"
+          echo '- Blocked a missing side and an existing destination.' >> "$GITHUB_STEP_SUMMARY"
+          echo '- Matched page selection and rotation, blocked unexpected input counts.' >> "$GITHUB_STEP_SUMMARY"
       - run: python -m tools.pdf_changes
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}

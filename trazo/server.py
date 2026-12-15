@@ -8,8 +8,8 @@ from threading import Lock, Timer
 import webbrowser
 from .examples import stacks
 from .incident import report
-from .replay import compose, read_pdf, raster, pdfium
-from .skills import ROOT, skill_files, package, demo_spec
+from .replay import compose, read_pdf, raster, pdfium, layout_order
+from .skills import ROOT, skill_files, package, demo_spec, draft
 
 LOCK = Lock()  # PDFium is not thread safe.
 WEB = ROOT / "web"
@@ -43,11 +43,30 @@ def request(op, args):
         return {"files": [enc(x) for x in raw], "pages":[preview(x) for x in raw]}
     if op == "preview":
         return {"pages":preview(b64decode(args["data"], validate=True))}
+    if op == "detail":
+        raw=b64decode(args["data"],validate=True)
+        doc=read_pdf(raw)
+        page,turn=args["page"],args["turn"]
+        if (type(page) is not int or not 0<=page<len(doc.pages) or
+                type(turn) is not int or turn not in (0,90,180,270)):
+            raise ValueError("Revisa la página seleccionada.")
+        with pdfium.PdfDocument(raw) as pdf:
+            image=raster(pdf,page,1600,rotation=turn)
+            buffer=BytesIO()
+            image.save(buffer,format="PNG")
+        return {"image":enc(buffer.getvalue())}
+    if op == "layout":
+        rows=layout_order(args["layout"],args["counts"])
+        return {"order":rows,"omitted":sum(args["counts"])-len(rows)}
     if op == "export":
+        if not 1<=len(args["files"])<=2 or len(args["order"])>250:
+            raise ValueError("Usa uno o dos archivos y hasta 250 páginas.")
         data, audit = compose([b64decode(x,validate=True) for x in args["files"]], args["order"])
         return {"pdf":enc(data), "audit":audit}
     if op == "issue":
         return {"text": report(args.get("missing", False))}
+    if op == "draft":
+        return draft(args)
     if op == "skill":
         files = skill_files(args)
         return {"md":files["SKILL.md"].decode(), "guide":files["guia.md"].decode(),
@@ -108,7 +127,7 @@ class Handler(BaseHTTPRequestHandler):
             if not 0 < size <= 92*1024*1024:
                 raise ValueError("Tamaño de solicitud inválido.")
             with LOCK:
-                if self.path in ("/api/skill","/api/issue","/api/example","/api/template") and size>512000:
+                if self.path in ("/api/skill","/api/issue","/api/example","/api/template","/api/layout","/api/draft") and size>524288:
                     raise ValueError("Tamaño de solicitud inválido.")
                 args = json.loads(self.rfile.read(size))
                 data = request(self.path[5:], args)

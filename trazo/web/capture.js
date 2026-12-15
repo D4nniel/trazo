@@ -24,6 +24,7 @@ export function recorder({$,el,button,save,message,view,add,time,drawSteps,dropC
   $('goCapture').hidden=live
   $('goCapture').textContent=mode==='ready'?'Ver previa':'Preparar captura'
   $('running').hidden=!live
+  $('markBar').hidden=mode!=='recording'
   $('pause').textContent=mode==='paused'?'Reanudar':'Pausar'
   $('pause').disabled=!['paused','recording'].includes(mode)
   $('stop').disabled=mode==='stopping'
@@ -211,6 +212,14 @@ export function recorder({$,el,button,save,message,view,add,time,drawSteps,dropC
    paint(true)
   }catch{
    encoder=null;finish('Este navegador no permite grabar WebM.',true)
+  }
+ }
+ $('markStep').onclick=()=>{
+  if(mode!=='recording')return
+  const row=add('note','',{pending:true})
+  if(row){
+   lastMark=row.at
+   message('Paso marcado en '+time(row.at)+'. Descríbelo al revisar la toma.')
   }
  }
  $('pause').onclick=()=>{

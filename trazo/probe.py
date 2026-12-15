@@ -7,6 +7,7 @@ import shutil
 import subprocess
 from tempfile import TemporaryDirectory
 from threading import Thread
+from . import __version__
 from .skills import demo_spec, skill_files
 
 
@@ -55,7 +56,7 @@ def probe():
                 raise RuntimeError("No response")
             try:
                 send({"id":1,"method":"initialize","params":{"clientInfo":{
-                    "name":"trazo_probe","title":"Trazo","version":"0.1.0"}}})
+                    "name":"trazo_probe","title":"Trazo","version":__version__}}})
                 send({"method":"initialized","params":{}})
                 listing=send({"id":2,"method":"skills/list","params":{"cwds":[str(cwd)],"forceReload":True}})
                 skills=[s for item in listing.get("data",[]) for s in item.get("skills",[])

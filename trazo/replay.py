@@ -1,5 +1,6 @@
 """Self-contained, offline PDF runner shipped in reviewable skills."""
 import argparse
+import json
 import logging
 from hashlib import sha256
 from io import BytesIO
@@ -166,16 +167,75 @@ def save_new(path, data):
         f.write(data)
 
 
-def replay(front, back, output, reverse=True):
-    paths = [Path(front), Path(back)]
-    if paths[0].samefile(paths[1]):
+def layout_order(layout, counts):
+    """Resolve a versioned data-only template. Never executes instructions."""
+    if (type(layout) is not dict or layout.get("schema") != "trazo-pdf/1" or
+            type(counts) is not list or len(counts) not in (1,2) or
+            any(type(n) is not int or not 1 <= n <= MAX_PAGES for n in counts)):
+        raise ValueError("Revisa la plantilla y las entradas.")
+    mode = layout.get("mode")
+    if mode in ("reverse", "direct", "append"):
+        if set(layout) != {"schema","mode","turns"}:
+            raise ValueError("Revisa los campos de la plantilla.")
+        turns = layout["turns"]
+        if (type(turns) is not list or len(turns) != len(counts) or
+                any(type(t) is not int or t not in (0,90,180,270) for t in turns)):
+            raise ValueError("Revisa el número de archivos y los giros.")
+        if mode == "append":
+            rows = [[s,p,turns[s]] for s,n in enumerate(counts) for p in range(n)]
+        else:
+            if len(counts)!=2:
+                raise ValueError("Se requieren las dos pilas.")
+            rows = [[s,p,turns[s]] for s,p,_ in interleave(*counts, reverse=mode=="reverse")]
+    elif mode == "positions":
+        if (set(layout)!={"schema","mode","counts","order"} or
+                type(layout["counts"]) is not list or any(type(n) is not int for n in layout["counts"])
+                or layout["counts"]!=counts):
+            raise ValueError("Los tamaños no coinciden con la plantilla. Revisa los archivos.")
+        rows = layout["order"]
+    else:
+        raise ValueError("Revisa el tipo de plantilla.")
+    if type(rows) is not list or not 1 <= len(rows) <= MAX_PAGES:
+        raise ValueError("Selecciona de 1 a 250 páginas para la plantilla.")
+    seen = set()
+    for item in rows:
+        if type(item) is not list or len(item)!=3 or any(type(i) is not int for i in item):
+            raise ValueError("Revisa el formato de cada página.")
+        s,p,r = item
+        if (not 0<=s<len(counts) or not 0<=p<counts[s] or r not in (0,90,180,270)
+                or (s,p) in seen):
+            raise ValueError("Revisa el orden de páginas y las rotaciones.")
+        seen.add((s,p))
+    return rows
+
+
+def read_layout(path):
+    path=Path(path)
+    if path.suffix.lower() != ".json" or not path.is_file() or path.stat().st_size > 32768:
+        raise ValueError("Usa una plantilla JSON local de hasta 32 KiB.")
+    def unique(items):
+        result = dict(items)
+        if len(items)!=len(result):
+            raise ValueError("Revisa las propiedades duplicadas.")
+        return result
+    return json.loads(path.read_text("utf-8-sig"), object_pairs_hook=unique)
+
+
+def replay(front, back, output, reverse=True, layout=None):
+    paths = [Path(front)] + ([] if back is None else [Path(back)])
+    if not all(p.is_file() for p in paths):
+        raise ValueError("Revisa los archivos de entrada.")
+    if len(paths)==2 and paths[0].samefile(paths[1]):
         raise ValueError("Elige dos archivos distintos.")
     if Path(output).suffix.lower() != ".pdf":
         raise ValueError("La salida debe ser un PDF nuevo.")
     if any(p.stat().st_size > MAX_BYTES for p in paths):
         raise ValueError("Cada archivo debe pesar como máximo 32 MiB.")
     inputs = [p.read_bytes() for p in paths]
-    order = interleave(*(len(read_pdf(x).pages) for x in inputs), reverse=reverse)
+    counts = [len(read_pdf(x).pages) for x in inputs]
+    if layout is None:
+        layout = dict(schema="trazo-pdf/1", mode="reverse" if reverse else "direct", turns=[0,0])
+    order = layout_order(layout,counts)
     data, audit = compose(inputs, order)
     if any(sha256(p.read_bytes()).hexdigest() != audit["inputs"][i]
            for i, p in enumerate(paths)):
@@ -185,13 +245,19 @@ def replay(front, back, output, reverse=True):
 
 
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description="Intercalar caras de un escaneo.")
-    for key in ("front", "back", "output"):
-        parser.add_argument(key, type=Path)
-    parser.add_argument("--direct", action="store_true", help="Reversos en orden ascendente")
+    parser = argparse.ArgumentParser(description="Repetir una plantilla o intercalar un escaneo.")
+    parser.add_argument("front",type=Path)
+    parser.add_argument("back",type=Path,nargs="?")
+    parser.add_argument("output",type=Path)
+    group=parser.add_mutually_exclusive_group()
+    group.add_argument("--direct", action="store_true", help="Reversos en orden ascendente")
+    group.add_argument("--layout",type=Path,help="Plantilla de Trazo en JSON.")
     args = parser.parse_args()
     try:
-        audit = replay(args.front, args.back, args.output, not args.direct)
+        layout = read_layout(args.layout) if args.layout else None
+        if args.layout and layout is None:
+            raise ValueError("Revisa la plantilla.")
+        audit = replay(args.front, args.back, args.output, not args.direct, layout)
     except Exception as exc:
         reason = "La salida ya existe." if isinstance(exc, FileExistsError) else "Revisa los documentos, la ruta de salida y los permisos."
         if type(exc) is ValueError and str(exc).startswith(("Pilas incompatibles (","El editor de escaneos","Diferencia visual","Enlace sin destino")):

@@ -1,4 +1,4 @@
-# Evidencia de la versión preliminar 0.1.0
+# Evidencia de la versión preliminar 0.2.0
 
 15 de diciembre de 2026, hora de Lima. Comprobaciones internas en Windows 10 de 64 bits, Python 3.12 y Chrome de escritorio. Entradas ficticias. Este registro mide comportamiento técnico. Faltan pilotos independientes, mediciones humanas de tiempos y validación con usuarios de lectores de pantalla.
 
@@ -6,16 +6,18 @@
 
 | Caso | Qué se observó |
 |---|---|
-| Intercalación | El navegador ordenó cuatro páginas. El programa del ZIP descargado repitió la regla con tres y cuatro pares en una carpeta temporal. Orden numérico exacto de 1 a 6 y de 1 a 8. |
-| Fallo de entrada | Con tres frentes y dos reversos, salida 2 y cero archivos nuevos. Un segundo intento con el mismo destino conservó los bytes previos. |
+| Intercalación | El navegador ordenó cuatro páginas. El programa del ZIP descargado repitió la regla sobre tres, cuatro y cien pares en una carpeta temporal. Las páginas coincidieron con el orden numérico esperado de 1 a 6, de 1 a 8 y de 1 a 200. |
+| Plantillas | El ZIP con una selección fija produjo las páginas 2, 4 y 1, con giros de 180°, 180° y 0°. Una entrada de tamaño diferente hizo que se detuviera sin guardar. Se comprobó otra plantilla de un solo PDF. |
+| Borradores | Se guardaron las instrucciones sin los archivos. Al abrirlas se conservó el texto previo, las notas exigieron revisión y no se habilitó la automatización PDF. Se rechazó un nombre de archivo de prueba. |
+| Fallo de entrada | Con tres frentes y dos reversos, o con cien y noventa y nueve respectivamente, código 2 y cero archivos nuevos. Un segundo intento con el mismo destino conservó los bytes previos. |
 | Integridad | La prueba compara los bytes de los originales, vuelve a abrir la salida, comprueba rotaciones y el destino de un enlace interno al reordenar. |
-| Grabación | Chrome grabó otra pestaña creada para la prueba. FFmpeg decodificó 32 fotogramas en una ejecución. Las muestras del área cubierta permanecieron oscuras. Las muestras del fondo excluyeron el amarillo durante la pausa y el magenta de una segunda pestaña. Sin pista de audio. El conteo de fotogramas puede variar. |
+| Grabación | Chrome grabó una pestaña ficticia. Se insertó y revisó una marca manual. En una ejecución con Playwright 1.66, FFmpeg decodificó 65 fotogramas. Las muestras del área cubierta permanecieron oscuras. Las muestras del fondo excluyeron el amarillo durante la pausa y el magenta de otra pestaña. Sin pista de audio. El conteo puede variar. |
 | Corrección | Insertar un paso conservó una edición anterior. Una segunda toma se detuvo al cambiar la resolución y pudo descartarse. |
 | Privacidad | Se rechazaron textos sensibles simulados. No se incluyó el valor en el error. Se rechazaron solicitudes con origen o cabecera incorrectos. Se comprobó el contenido permitido del ZIP. |
 | Controles | Se compiló la utilidad de Windows y pasó su comprobación de clasificación. La interfaz importó dos códigos de prueba y rechazó uno desconocido. La captación real de eventos de programas de terceros sigue pendiente. |
 | Separadores | Seis marcadores con títulos conflictivos generaron seis partes distintas. Un ejemplo de siete páginas con dos patrones T dio tres grupos sin separar un QR ni un patrón II. Faltan pruebas con escáneres y hojas inclinadas. |
 | Comparación y campos | El cambio de fecha pasó inadvertido deliberadamente. Se detectaron cambios de giro, texto, vínculo y marcador. La prueba de formularios identificó dos candidatos de cambio de nombre y una pérdida sin equivalencia. |
-| Mantenimiento | Dos regresiones sintéticas pasan de código 1 a 0. Las pruebas de documentos localizaron un comando incorrecto y un destino roto solo en la sección alterada. La ejecución en GitHub Actions requiere publicación. |
+| Mantenimiento | Dos regresiones sintéticas pasan de código 1 a 0. Las pruebas localizaron un comando incorrecto y un destino roto solo en la sección alterada. [GitHub Actions](https://github.com/D4nniel/trazo/actions/workflows/ci.yml) comprueba instalación, documentación, exportación en Chrome y repetición. La grabación se verifica por separado en local. |
 | CSV | Se distinguieron muestras de cero y silencio, y se comprobó que el segundo valor repetido incluyera otra señal audible. |
 | Pantallas | Se verificó el ancho de la página en 1280, 990, 768, 390 y 360 píxeles CSS. Se inspeccionaron vistas de 1440 y 390 píxeles. El flujo de intercalación acepta teclado. |
 

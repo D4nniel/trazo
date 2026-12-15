@@ -12,7 +12,7 @@ QA_HTML="""<!doctype html><title>Trazo QA source 7034</title>
 def check_pixels(path):
     meta = json.loads(subprocess.check_output(["ffprobe","-loglevel","error","-show_streams","-of","json",path]))
     assert [x["codec_type"] for x in meta["streams"]]==["video"]
-    raw = subprocess.check_output(["ffmpeg","-loglevel","error","-i",path,"-vf","scale=20:20:flags=neighbor",
+    raw = subprocess.check_output(["ffmpeg","-loglevel","error","-i",path,"-vf","scale=20:20:flags=neighbor,setpts=N/(15*TB)",
                                    "-fps_mode","passthrough","-f","rawvideo","-pix_fmt","rgb24","-"])
     count=len(raw)//1200
     assert count>=6
@@ -58,11 +58,16 @@ def test():
         p.mouse.move(box["x"]+.46*box["width"],box["y"]+.78*box["height"],steps=7)
         p.mouse.up()
         p.locator("#begin").click()
+        p.locator("#markStep").click()
+        expect(p.locator(".pending")).to_have_count(1)
+        p.locator(".pending textarea").first.fill("Señalar el inicio.")
+        p.locator(".resolve").first.click()
         p.wait_for_timeout(950)
         other.bring_to_front()
         p.wait_for_timeout(500)
         p.bring_to_front()
         p.locator("#pause").click()
+        expect(p.locator("#markStep")).not_to_be_visible()
         target.evaluate("document.body.style.background='yellow'")
         p.wait_for_timeout(880)
         target.evaluate("document.body.style.background='#1849dc'")

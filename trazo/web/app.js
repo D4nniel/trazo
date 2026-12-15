@@ -118,6 +118,8 @@ function drawSteps(){
  $('amount').textContent=steps.length
  $('build').disabled=!steps.length||capture?.active()
  $('reset').disabled=!steps.length
+ $('saveDraft').disabled=!steps.length||capture?.active()
+ $('openDraft').disabled=!!capture?.active()
  const box=$('timeline')
  const elFocus=document.activeElement
  const focused=elFocus.closest('.step')
@@ -181,6 +183,37 @@ $('reset').onclick=()=>{
   steps.length=0;insertAt=null;drawSteps()
  }
 }
+$('saveDraft').onclick=async()=>{
+ try{
+  const raw={schema:'trazo-notes/1',steps:steps.map(({text,key})=>({text,key}))}
+  const safe=await api('draft',raw)
+  if(confirm('¿Revisaste los textos y atajos para que no contengan información privada? Se guardarán solo esas notas.')){
+   save('borrador-trazo.json',new Blob([JSON.stringify(safe,null,2)],{type:'application/json'}))
+  }
+ }catch(e){message(e.message,true)}
+}
+$('openDraft').onclick=()=>$('draftFile').click()
+$('draftFile').onchange=async e=>{
+ const f=e.target.files[0]
+ e.target.value=''
+ if(!f)return
+ try{
+  if(f.size>524288)throw Error('El borrador supera el límite de 512 KiB.')
+  const data=await api('draft',JSON.parse(await f.text()))
+  if(capture.active())throw Error('Detén la grabación antes de añadir notas.')
+  const seed=steps.length===2&&steps.every(x=>x.seed&&!x.edited&&!x.key)
+  if((seed?0:steps.length)+data.steps.length>200)throw Error('El total superaría 200 pasos. Se conserva la secuencia actual.')
+  const pos=seed?0:insertAt?steps.indexOf(insertAt)+1:steps.length
+  const into=seed?'en lugar del ejemplo':pos?'después del paso '+pos:'al inicio'
+  if(!confirm('¿Añadir '+data.steps.length+' pasos '+into+'? Se marcarán para revisión manual.'))return
+  clearSeed()
+  const incoming=data.steps.map(x=>({...x,code:'note',pending:true}))
+  steps.splice(pos,0,...incoming)
+  insertAt=null;drawSteps()
+  $('timeline').children[pos].querySelector('textarea').focus()
+  message('Borrador añadido. Revisa las notas antes de usarlas.')
+ }catch(err){message(err instanceof SyntaxError?'El borrador no es un JSON válido.':err.message,true)}
+}
 function dropClip(id){
  for(let i=steps.length-1;i>=0;i--)if(steps[i].clip===id){
   if(steps[i].pending&&!steps[i].text){if(insertAt===steps[i])insertAt=null;steps.splice(i,1)}
@@ -193,12 +226,207 @@ capture=recorder(shared)
 utilities(shared)
 const files=[null,null],history=[]
 let order=[],slot=0,drag=null,busy=false,version=0
+const future=[]
+let method='append'
+const snapshot=()=>({rows:structuredClone(order),method})
+function restore(state){
+ order=state.rows;method=state.method
+ version++;$('verified').hidden=true;drawBoard()
+}
+const compactOrder=()=>{
+ const used=files.filter(Boolean)
+ return order.map(([s,p,r])=>[used.indexOf(files[s]),p,r])
+}
+const counts=()=>files.filter(Boolean).map(f=>f.pages.length)
+const canonical=()=>files.filter(Boolean).flatMap((x,s)=>x.pages.map((_,p)=>[s,p,0]))
+function describe(layout){
+ const text={reverse:'Intercalar con reversos invertidos',direct:'Intercalar sin invertir',append:'Conservar el orden de entrada'}
+ if(layout.mode==='positions'){
+  const lost=layout.counts.reduce((a,b)=>a+b,0)-layout.order.length
+  return `Selección por posición · entradas de ${layout.counts.join(' y ')} pág. · salida de ${layout.order.length} pág. · ${lost} omitidas. Solo se aplica a entradas de estos tamaños.`
+ }
+ return text[layout.mode]+' · giros por archivo de '+layout.turns.join('° y ')+'°. Se adapta a nuevas cantidades de hojas.'
+}
+function template(){
+ const sizes=counts(), rows=compactOrder(), schema='trazo-pdf/1'
+ const turns=sizes.map((_,s)=>rows.find(row=>row[0]===s)?.[2]??0)
+ if(rows.length===sizes.reduce((a,b)=>a+b,0)&&rows.every(([s,,r])=>r===turns[s])){
+  const flat=canonical()
+  if(method==='append'&&rows.every(([s,p],i)=>flat[i][0]===s&&flat[i][1]===p))return {schema,mode:'append',turns}
+  if(sizes.length===2&&sizes[0]===sizes[1]){
+   for(const mode of ['reverse','direct']){
+    if(method!==mode)continue
+    if(rows.every(([s,p],i)=>s===i%2 && p===(s&&mode==='reverse'?sizes[1]-1-Math.floor(i/2):Math.floor(i/2))))return {schema,mode,turns}
+   }
+  }
+ }
+ return {schema,mode:'positions',counts:sizes,order:rows}
+}
+function refreshEditing(){
+ for(const id of ['batch','ranges','templateBtn'])$(id).disabled=busy||!order.length
+ $('redo').disabled=busy||!future.length
+ $('append').disabled=busy||!files.every(Boolean)
+ $('save').disabled=busy||!order.length||order.length>250
+ if(order.length>250)$('boardHint').textContent='Selecciona un máximo de 250 páginas antes de guardar.'
+}
+$('redo').onclick=()=>{
+ if(!future.length)return
+ history.push(snapshot())
+ restore(future.pop())
+ add('redo','Rehacer la última edición deshecha.')
+}
+$('append').onclick=()=>{
+ replaceOrder(originals(),false,'append')
+ add('append','Unir las páginas de {{anversos}} y {{reversos}} en su orden original.')
+ $('boardHint').textContent='Se han unido las dos pilas originales.'
+}
+$('batch').onchange=e=>{
+ const value=e.target.value
+ e.target.value=''
+ if(!value)return
+ const degrees=value==='flip'?180:90
+ const stack=value==='all'?null:value==='0'?0:1
+ if(stack!=null&&!order.some(row=>row[0]===stack))return message('No hay páginas de esa pila en la copia.',true)
+ const next=order.map(([s,p,r])=>[s,p,stack===null||s===stack?(r+degrees)%360:r])
+ replaceOrder(next,false,method)
+ add('batch',`Girar ${degrees}° a la derecha ${stack===null?'todas las páginas':'la pila '+(stack===0?'A':'B')}.`)
+}
+function selection(){
+ const raw=$('positions').value.trim()
+ const numbers=[]
+ if(!raw||raw.length>1200)throw Error('Indica las páginas que quieres conservar.')
+ for(const piece of raw.split(',')){
+  const match=piece.trim().match(/^(\d{1,3})(?:\s*-\s*(\d{1,3}))?$/)
+  if(!match)throw Error('Revisa las comas y los guiones.')
+  const a=Number(match[1]),b=Number(match[2]??a)
+  if(Math.min(a,b)<1||Math.max(a,b)>order.length)throw Error('Hay una posición fuera del documento.')
+  for(let i=a;;i+=a<=b?1:-1){
+   if(numbers.includes(i))throw Error('Hay páginas repetidas. Cada posición debe aparecer una sola vez.')
+   numbers.push(i)
+   if(numbers.length>250)throw Error('Se admiten hasta 250 páginas de salida.')
+   if(i===b)break
+  }
+ }
+ return numbers
+}
+function previewRange(){
+ try{
+  const rows=selection()
+  $('rangeInfo').textContent=`${rows.length} páginas en la copia. Se omiten ${order.length-rows.length}.`
+  $('applyRange').disabled=false
+ }catch(e){$('rangeInfo').textContent=e.message;$('applyRange').disabled=true}
+}
+$('ranges').onclick=()=>{
+ $('picker').showModal()
+ $('positions').value='1-'+order.length
+ previewRange()
+ $('positions').select()
+}
+$('rangeClose').onclick=()=>$('picker').close()
+$('positions').oninput=previewRange
+for(const [id,parity] of [['odd',1],['even',0]]) $(id).onclick=()=>{
+ $('positions').value=order.map((_,i)=>i+1).filter(n=>n%2===parity).join(', ')
+ previewRange()
+}
+$('reverseAll').onclick=()=>{$('positions').value=order.length+'-1';previewRange()}
+$('rangeForm').onsubmit=e=>{
+ e.preventDefault()
+ const rows=selection()
+ const targets=rows.map(n=>order[n-1])
+ $('picker').close();replaceOrder(targets)
+ const text=$('positions').value.trim()
+ if(text.length>265){
+  add('range','Conservar las posiciones indicadas en la plantilla revisada.',{pending:true})
+ }else add('range','Conservar estas posiciones en este orden. '+text+'.')
+ $('boardHint').textContent=`Selección aplicada · ${targets.length} páginas en la copia.`
+}
+let currentPage=0,renderId=0
+async function zoomPage(i){
+ if(i<0||i>=order.length)return
+ currentPage=i
+ const marker=++renderId
+ const [s,p,r]=order[i]
+ $('prevPage').disabled=i===0;$('nextPage').disabled=i===order.length-1
+ $('numberPage').textContent=`${i+1} de ${order.length}`
+ $('viewInfo').textContent='Preparando imagen local…'
+ $('large').hidden=true
+ if(!$('viewer').open)$('viewer').showModal()
+ try{
+  const {image}=await api('detail',{data:files[s].raw,page:p,turn:r})
+  if(marker!==renderId||!$('viewer').open)return
+  $('large').src='data:image/png;base64,'+image
+  $('large').alt='Página '+(i+1)+' de la copia'
+  $('large').hidden=false
+  $('magnifier').scrollTo(0,0)
+  $('viewInfo').textContent=`Archivo ${s?'B':'A'} · página original ${p+1} · giro adicional ${r}°.`
+ }catch(e){if(marker===renderId)$('viewInfo').textContent=e.message}
+}
+$('zoom').onchange=()=>{
+ const zoom=$('zoom').value
+ const fit=zoom==='fit'
+ Object.assign($('large').style,{width:fit?'auto':zoom+'%',maxWidth:fit?'100%':'none',maxHeight:fit?'64vh':'none'})
+}
+$('viewerClose').onclick=()=>$('viewer').close()
+$('viewer').onclose=()=>{++renderId;$('large').removeAttribute('src')}
+$('prevPage').onclick=()=>zoomPage(currentPage-1)
+$('nextPage').onclick=()=>zoomPage(currentPage+1)
+$('rotateView').onclick=()=>{change(currentPage,'rotate');zoomPage(currentPage)}
+$('viewer').onkeydown=e=>{
+ if(e.target.tagName==='SELECT')return
+ if(e.key==='ArrowRight'||e.key==='ArrowLeft'){
+  e.preventDefault();zoomPage(currentPage+(e.key==='ArrowRight'?1:-1))
+ }
+}
+let loaded,loadedMode,readId=0
+$('templateBtn').onclick=()=>{
+ loaded=null
+ $('planDesc').textContent=describe(template())
+ $('patternText').textContent=''
+ $('applyPattern').hidden=true
+ $('savePattern').disabled=order.length>250
+ $('patterns').showModal()
+}
+$('patternClose').onclick=()=>$('patterns').close()
+$('patterns').onclose=()=>{++readId;loaded=null}
+$('savePattern').onclick=()=>{
+ const data=JSON.stringify(template(),null,2)
+ save('plantilla-trazo.json',new Blob([data],{type:'application/json'}))
+}
+$('openPattern').onclick=()=>$('patternFile').click()
+$('patternFile').onchange=async e=>{
+ const f=e.target.files[0],key=++readId
+ e.target.value=''
+ if(!f)return
+ $('applyPattern').hidden=true;loaded=null
+ try{
+  if(f.size>32768)throw Error('Plantilla demasiado grande.')
+  const layout=JSON.parse(await f.text())
+  const result=await api('layout',{layout,counts:counts()})
+  if(key!==readId)return
+  const sources=files.map((f,i)=>f?i:null).filter(i=>i!=null)
+  loadedMode=layout.mode
+  loaded=result.order.map(([s,p,r])=>[sources[s],p,r])
+  $('patternText').textContent=describe(layout)+`\n${loaded.length} páginas de salida · ${result.omitted} omitidas.\n`+loaded.slice(0,18).map(([s,p,r])=>(s?'B':'A')+(p+1)+(r?' ('+r+'°)':'')).join(' → ')+(loaded.length>18?' …':'')
+  $('applyPattern').hidden=false
+ }catch(err){if(key===readId)$('patternText').textContent=err instanceof SyntaxError?'El archivo no es una plantilla JSON válida.':err.message}
+}
+$('applyPattern').onclick=()=>{
+ if(!loaded)return
+ const result=loaded
+ $('patterns').close()
+ replaceOrder(result,false,loadedMode)
+ add('layout','Aplicar la plantilla de páginas revisada y comprobar el resultado antes de guardar.')
+ $('boardHint').textContent='Plantilla aplicada a la copia. Comprueba todas las páginas antes de guardar.'
+}
+
 function originals(){
  return files.flatMap((x,s)=>x?x.pages.map((_,p)=>[s,p,0]):[])
 }
-function replaceOrder(rows,reset=false) {
+function replaceOrder(rows,reset=false,nextMethod='positions') {
+ future.length=0
  if(reset) history.length=0
- else history.push(structuredClone(order))
+ else history.push(snapshot())
+ method=reset?'append':nextMethod
  version++
  if(reset)$('boardHint').textContent='Arrastra una página o usa sus controles para moverla.'
  if(history.length>80)history.shift()
@@ -226,7 +454,7 @@ function drawBoard(){
  })
  $('count').textContent=order.length+' páginas'
  $('undo').disabled=!history.length||busy
- $('save').disabled=!order.length||busy
+ refreshEditing()
  $('mix').disabled=!files.every(Boolean)||busy
  $('front').disabled=$('back').disabled=$('example').disabled=busy
  $('sheetStatus').textContent=busy?'Procesando…':(history.length?'Copia en edición':'Vista previa')
@@ -239,6 +467,13 @@ function drawBoard(){
   page.ondragend=()=>{drag=null;page.classList.remove('over')}
   page.ondrop=e=>{e.preventDefault();page.classList.remove('over');if(drag!==null&&!busy)move(drag,i);drag=null}
   const paper=el('div','paper')
+  paper.tabIndex=busy?-1:0
+  paper.setAttribute('role','button')
+  paper.setAttribute('aria-label','Ampliar página '+(i+1))
+  paper.onclick=()=>{if(!busy)zoomPage(i)}
+  paper.onkeydown=e=>{
+   if(e.key==='Enter'||e.key===' '){e.preventDefault();paper.click()}
+  }
   const img=el('img')
   img.alt='Vista de '+(s?'reversos':'anversos')+', página '+(p+1)
   img.src='data:image/jpeg;base64,'+files[s].pages[p]
@@ -309,11 +544,11 @@ $('mix').onclick=()=>{
  }
  const rows=[]
  for(let i=0;i<n;i++)rows.push([0,i,0],[1,rev?n-i-1:i,0])
- replaceOrder(rows)
+ replaceOrder(rows,false,rev?'reverse':'direct')
  $('boardHint').textContent='Comprueba que cada cara esté junto a su reverso.'
  add(rev?'reverse':'direct',rev?'Invertir los reversos e intercalar ambas pilas.':'Intercalar las pilas en su orden actual.')
 }
-$('undo').onclick=()=>{order=history.pop();version++;$('verified').hidden=true;drawBoard();add('undo','Deshacer la última edición.')}
+$('undo').onclick=()=>{future.push(snapshot());restore(history.pop());add('undo','Deshacer la última edición.')}
 $('save').onclick=()=>job(async()=>{
  const used=files.filter(Boolean)
  const rows=order.map(([s,p,r])=>[used.indexOf(files[s]),p,r])
@@ -323,16 +558,23 @@ $('save').onclick=()=>job(async()=>{
  $('verified').replaceChildren(`Verificadas ${rows.length} páginas.`,button('Descargar informe',null,()=>save('verificacion.json',JSON.stringify(result.audit,null,2))))
  add('export','Guardar la copia en {{salida}} y verificar el orden.')
 })
+let generatedLayout=null
 $('build').onclick=()=>{
+ if(busy)return message('Espera a que termine la operación PDF.',true)
  if(steps.some(x=>x.pending||!x.text.trim()))return message('Describe y revisa los pasos pendientes.',true)
  const rules=steps.map(x=>x.code).filter(code=>!['front','back','demo','export'].includes(code))
- const ok=rules.length===1&&['reverse','direct'].includes(rules[0])&&steps.slice(steps.findIndex(x=>x.code===rules[0])+1).every(x=>x.code==='export')
+ const ok=order.length>0&&order.length<=250&&!!files[0]&&rules.length>0&&!rules.some(x=>['note','control'].includes(x))
+ const layout=ok?template():null
+ const simple=ok&&rules.length===1&&['reverse','direct'].includes(rules[0])&&
+  steps.slice(steps.findIndex(x=>x.code===rules[0])+1).every(x=>x.code==='export')&&
+  layout.mode===rules[0]&&layout.turns.every(t=>!t)
+ generatedLayout=ok&&!simple?layout:null
  $('recipe').disabled=!ok;$('recipe').checked=ok&&!steps.some(x=>x.edited)
- $('recipeWhy').textContent=ok?'El programa repite solo la regla de intercalación '+(rules[0]==='reverse'?'con inversión.':'sin inversión.'):'La guía será manual. El programa automático solo admite una intercalación sin otros cambios.'
+ $('recipeWhy').textContent=ok?'Solo se repite la edición PDF final. '+describe(layout):'Guía manual. Para repetir una edición, usa solo acciones del editor, con el archivo A y hasta 250 páginas de salida.'
  if(!manualGoal){
-  $('slug').value=ok?'intercalar-escaneos':'mi-procedimiento'
-  $('goal').value=ok?'Intercalar un expediente escaneado por ambas caras':''
-  $('check').value=ok?'Comprobar el orden de las caras y el total de páginas de la copia.':''
+  $('slug').value=simple?'intercalar-escaneos':ok?'repetir-edicion-pdf':'mi-procedimiento'
+  $('goal').value=simple?'Intercalar un expediente escaneado por ambas caras':ok?'Repetir la edición de páginas con la plantilla PDF revisada':''
+  $('check').value=ok?'Comprobar el orden, los giros y el total de páginas de la copia.':''
  }
  invalidate();$('specError').textContent='';$('export').showModal()
 }
@@ -344,9 +586,10 @@ $('spec').onsubmit=async e=>{
  const spec={slug:$('slug').value,goal:$('goal').value,check:$('check').value,recipe:$('recipe').checked,
   reviewed:$('reviewed').checked,steps:steps.map(({code,text,key,pending})=>({code,text,key,pending}))}
  try{
+  if(spec.recipe&&generatedLayout)Object.assign(spec,{layout:generatedLayout,counts:counts(),result:compactOrder()})
   const data=await api('skill',spec)
   $('preview').textContent=data.md
-  $('manifest').textContent='ZIP · SKILL.md, guia.md, teclado.md'+(spec.recipe?', scripts/replay.py y scripts/requirements.txt.':'.')
+  $('manifest').textContent='ZIP · SKILL.md, guia.md, teclado.md'+(spec.layout?', layout.json':'')+(spec.recipe?', scripts/replay.py y scripts/requirements.txt.':'.')
   $('zip').onclick=()=>save(spec.slug+'.zip',blob(data.zip,'application/zip'))
   $('md').onclick=()=>save('SKILL.md',data.md)
   $('guide').onclick=()=>save('guia.md',data.guide)

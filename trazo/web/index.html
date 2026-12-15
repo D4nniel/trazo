@@ -36,7 +36,15 @@
   <div class="bar">
    <button id="mix" class="primary"><i data-i="mix"></i>Intercalar</button>
    <label><input type="checkbox" checked id="reverse">Invertir reversos</label>
-   <button class="subtle" id="undo"><i data-i="undo"></i>Deshacer</button>
+   <button class="subtle" id="undo" title="Deshacer"><i data-i="undo"></i>Deshacer</button>
+   <button class="subtle" id="redo" title="Rehacer"><i data-i="undo"></i>Rehacer</button>
+  </div>
+  <div class="editbar">
+   <button id="append"><i data-i="copy"></i>Unir A y B</button>
+   <button id="ranges">Elegir páginas</button>
+   <label class="barselect"><i data-i="rotate"></i><select id="batch" aria-label="Girar en grupo">
+    <option value="">Girar en grupo</option><option value="all">Todas · 90°</option><option value="0">A · 90°</option><option value="1">B · 90°</option><option value="flip">B · 180°</option></select></label>
+   <button id="templateBtn"><i data-i="code"></i>Plantillas</button>
   </div>
   <div class="board">
    <div class="line"><strong id="count">Páginas</strong><span id="sheetStatus">Vista previa</span></div>
@@ -45,7 +53,8 @@
    <button id="save" class="dark"><i data-i="download"></i>Guardar copia</button></div>
    <div id="verified" hidden></div>
   </div>
-  <details class="help"><summary>Cómo preparar las dos pilas</summary>
+  <details class="help"><summary>Orden, selección y repetición</summary>
+  <p>Abre una miniatura para ampliar la página. «Elegir páginas» extrae un rango o cambia el orden de la copia. En «Plantillas» puedes guardar esa distribución sin incluir los PDF, abrirla con otros archivos y comprobar el resultado antes de guardar.</p>
   <p>Escanea primero los frentes. Si los reversos vienen desde la última hoja, deja marcada la inversión. Al intercalar se parte de las pilas originales. Los giros y cambios manuales se aplican después. Si editas un solo PDF, puedes guardarlo sin intercalar.</p>
   <p>Usa escaneos de confianza sin firmas ni formularios activos. Límite de 32 MiB por archivo y 250 páginas de salida. La comprobación visual emplea imágenes reducidas. Revisa el archivo final antes de utilizarlo.</p></details>
  </section>
@@ -59,6 +68,10 @@
   <div id="privacy" hidden><p>Arrastra sobre la imagen para cubrir un área fija. Si cambia el contenido debajo de la máscara, pausa y revisa. El cambio de resolución detiene la toma.</p>
    <div class="bar wrap"><button id="maskReset">Borrar máscaras</button><button class="dark" id="begin">Iniciar grabación</button></div></div>
   <div class="line wrap"><span id="state" role="status">Esperando selección</span><span id="maskCount"></span></div>
+  <div class="bar wrap" id="markBar" hidden>
+   <button id="markStep"><i data-i="plus"></i>Marcar paso</button>
+   <span>Se anotará el instante para describirlo al terminar.</span>
+  </div>
   <label class="checkline"><input type="checkbox" id="detect" checked>Marcar cambios visuales para revisión</label>
   <p>Trazo identifica las acciones de su editor. En otras ventanas marca cambios de imagen. Reproduce el fragmento y describe el control que usaste. Evita ventanas con contenido privado, notificaciones y títulos sensibles.</p>
   <details class="help"><summary>Importar acciones de Windows</summary>
@@ -83,17 +96,53 @@
   <form id="noteForm"><input aria-label="Nuevo paso" id="note" placeholder="Escribe un paso…" maxlength="360" required><button aria-label="Añadir paso" class="dark"><i data-i="plus"></i></button></form>
   <div id="target" hidden></div>
   <div id="timeline"></div>
+  <details id="drafts">
+   <summary>Borrador de pasos</summary>
+   <p>Guarda solo el texto y los atajos en JSON. Revisa posibles datos privados. No incluye grabaciones ni archivos. Al abrirlo, revisa cada paso antes de crear la guía.</p>
+   <div class="bar wrap"><button id="saveDraft">Guardar borrador</button><button id="openDraft">Abrir borrador</button></div>
+   <input type="file" id="draftFile" hidden accept=".json">
+  </details>
   <div class="asideEnd"><button id="build" class="dark"><i data-i="code"></i>Crear habilidad<i data-i="arrow"></i></button>
   <p>Exporta SKILL.md, guía o ZIP sin incluir videos ni documentos.</p></div>
  </aside>
 </main>
+<dialog id="viewer" aria-labelledby="viewerTitle">
+ <div class="line"><h2 id="viewerTitle">Ver página</h2><button id="viewerClose" aria-label="Cerrar vista ampliada"><i data-i="x"></i></button></div>
+ <div class="viewerBar">
+  <button id="prevPage" aria-label="Página anterior"><i data-i="left"></i></button><span id="numberPage" aria-live="polite"></span>
+  <button id="nextPage" aria-label="Página siguiente"><i data-i="right"></i></button>
+  <select id="zoom" aria-label="Ampliación"><option value="fit">Ajustar</option><option value="100">100 %</option><option value="150">150 %</option><option value="200">200 %</option></select>
+  <button id="rotateView"><i data-i="rotate"></i>Girar</button>
+ </div>
+ <div id="magnifier" tabindex="0" aria-label="Imagen ampliada de la página"><img id="large" alt="Página ampliada"></div>
+ <p id="viewInfo" role="status"></p>
+</dialog>
+<dialog id="picker" aria-labelledby="rangeTitle">
+ <div class="line"><h2 id="rangeTitle">Elegir páginas</h2><button id="rangeClose" aria-label="Cerrar selección"><i data-i="x"></i></button></div>
+ <form id="rangeForm">
+  <label class="field">Posiciones en la vista actual<input id="positions" maxlength="1200" placeholder="Por ejemplo, 4, 1-3" required></label>
+  <p>Usa comas y rangos. Puedes invertir un tramo escribiendo 4-2. Se conservarán solo las posiciones elegidas en el orden indicado.</p>
+  <div class="bar wrap"><button type="button" id="odd">Impares</button><button type="button" id="even">Pares</button><button type="button" id="reverseAll">Invertir todo</button></div>
+  <p id="rangeInfo" role="status"></p>
+  <button id="applyRange" class="primary">Aplicar selección</button>
+ </form>
+</dialog>
+<dialog id="patterns" aria-labelledby="templateTitle">
+ <div class="line"><h2 id="templateTitle">Plantillas PDF</h2><button id="patternClose" aria-label="Cerrar plantillas"><i data-i="x"></i></button></div>
+ <p>Una plantilla guarda el orden, los giros y la regla de selección. Los documentos se quedan fuera. Abre otros archivos en la mesa antes de aplicar una plantilla guardada.</p>
+ <div class="templateExample" id="planDesc"></div>
+ <div class="bar wrap"><button id="savePattern" class="dark">Guardar plantilla</button><button id="openPattern">Abrir plantilla</button></div>
+ <input type="file" accept=".json" id="patternFile" hidden>
+ <p id="patternText" role="status"></p>
+ <button id="applyPattern" hidden class="primary">Aplicar a la vista previa</button>
+</dialog>
 <dialog id="export">
  <div class="line"><h2>Revisar habilidad</h2><button id="close" aria-label="Cerrar"><i data-i="x"></i></button></div>
  <form id="spec">
   <label class="field">Nombre de carpeta<input id="slug" value="intercalar-escaneos" required maxlength="64" pattern="[a-z0-9]+(\-[a-z0-9]+)*"></label>
   <label class="field">Tarea que activa la habilidad<input id="goal" required maxlength="180" value="Intercalar un expediente escaneado por ambas caras"></label>
   <label class="field">Cómo comprobar el resultado<textarea required id="check" maxlength="260">Comprobar el orden de las caras y el total de páginas de la copia.</textarea></label>
-  <label class="checkline"><input type="checkbox" id="recipe">Incluir el programa para repetir esta intercalación con otros PDF</label><p id="recipeWhy"></p>
+  <label class="checkline"><input type="checkbox" id="recipe">Incluir el programa para repetir el resultado con otros PDF</label><p id="recipeWhy"></p>
   <label class="checkline"><input type="checkbox" id="reviewed" required>Revisé los pasos y sustituí los datos privados por parámetros como {{entrada}}.</label>
   <button type="submit" class="primary">Generar vista previa</button>
  </form>

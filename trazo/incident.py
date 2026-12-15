@@ -1,5 +1,6 @@
 """Generate a shareable, completely synthetic regression case."""
 import platform
+from . import __version__
 from .replay import interleave
 
 
@@ -25,7 +26,7 @@ def report(missing=False):
     ticks = chr(96)*3
     return f"""# {title}
 
-Caso sintético de regresión para Trazo 0.1.0 · Python {platform.python_version()} · {platform.system()}.
+Caso sintético de regresión para Trazo {__version__} · Python {platform.python_version()} · {platform.system()}.
 El fallo se inyecta en el ejemplo. El estado del documento de la persona queda fuera del informe.
 
 ## Pasos

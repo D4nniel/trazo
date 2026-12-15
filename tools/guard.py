@@ -67,19 +67,31 @@ def index():
 def skill_zip(path):
     files={}
     with ZipFile(path) as z:
-        if len(z.infolist()) not in (3,5):
+        if len(z.infolist()) not in (3,5,6):
             raise ValueError("Unexpected manifest")
+        folder=None
         for item in z.infolist():
             dirs=PurePosixPath(item.filename).parts
-            if len(dirs)<2 or not re.fullmatch(r"[a-z0-9-]{1,64}",dirs[0]):
+            if (len(dirs)<2 or not re.fullmatch(r"[a-z0-9-]{1,64}",dirs[0])
+                    or "/".join(dirs)!=item.filename or (folder and folder!=dirs[0])):
                 raise ValueError("Invalid path")
+            folder=dirs[0]
             filename="/".join(dirs[1:])
-            if filename not in SKILL_PATHS or filename in files or item.file_size>512000 or item.extra or item.comment:
+            if filename not in SKILL_PATHS|{"layout.json"} or filename in files or item.file_size>512000 or item.extra or item.comment:
                 raise ValueError("Unexpected archive entry")
             files[filename]=z.read(item)
             if filename=="scripts/replay.py" and files[filename]!=(ROOT/"trazo"/"replay.py").read_bytes():
                 raise ValueError("Unknown runner")
-        if set(files) not in (SKILL_PATHS,{"SKILL.md","guia.md","teclado.md"}) or z.comment:
+        if "scripts/requirements.txt" in files:
+            pins=b"pypdf==7.4.0\npypdfium2==5.15.2\nPillow==13.0.0\n"
+            if files["scripts/requirements.txt"]!=pins:
+                raise ValueError("Unexpected dependency list")
+        if "layout.json" in files:
+            import json
+            from trazo.replay import layout_order
+            layout=json.loads(files["layout.json"])
+            layout_order(layout,layout.get("counts") or [1]*len(layout["turns"]))
+        if set(files) not in (SKILL_PATHS,SKILL_PATHS|{"layout.json"},{"SKILL.md","guia.md","teclado.md"}) or z.comment:
             raise ValueError("Unexpected files")
     return files
 

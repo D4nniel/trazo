@@ -48,10 +48,93 @@ def click_download(page, button, filename):
     return path
 
 
+def editing(p):
+    p.locator(".paper").first.press("Enter")
+    expect(p.locator("#large")).to_be_visible()
+    p.locator("#rotateView").click()
+    expect(p.locator("#viewInfo")).to_contain_text("90°")
+    p.keyboard.press("ArrowRight")
+    expect(p.locator("#numberPage")).to_have_text("2 de 4")
+    p.locator("#viewerClose").click()
+    p.locator("#undo").click()
+    p.locator("#redo").click()
+    p.locator("#append").click()
+    p.locator("#batch").select_option("flip")
+    expect(p.locator("#redo")).to_be_disabled()
+    p.locator("#ranges").click()
+    p.locator("#positions").fill("1,2,1")
+    expect(p.locator("#applyRange")).to_be_disabled()
+    p.locator("#positions").fill("5")
+    expect(p.locator("#applyRange")).to_be_disabled()
+    p.locator("#positions").fill("4-3, 1")
+    p.locator("#applyRange").click()
+    assert p.locator(".id b").all_text_contents()==["B2","B1","A1"]
+    p.locator("#templateBtn").click()
+    path=click_download(p,"#savePattern","plantilla.json")
+    data=json.loads(path.read_bytes())
+    assert data=={"schema":"trazo-pdf/1","mode":"positions","counts":[2,2],
+                  "order":[[1,1,180],[1,0,180],[0,0,0]]}
+    p.locator("#patternClose").click()
+    p.locator("#undo").click()
+    expect(p.locator(".page")).to_have_count(4)
+    p.locator("#templateBtn").click()
+    p.locator("#patternFile").set_input_files(path)
+    expect(p.locator("#patternText")).to_contain_text("1 omitidas")
+    p.screenshot(path=OUT/"plantillas.png")
+    p.locator("#applyPattern").click()
+    expect(p.locator(".page")).to_have_count(3)
+    p.locator("#build").click()
+    expect(p.locator("#recipe")).to_be_checked()
+    p.locator("#reviewed").check()
+    p.locator("#spec button").click()
+    p.locator("#downloads").wait_for()
+    advanced=click_download(p,"#zip","edicion.zip")
+    with ZipFile(advanced) as z:
+        assert len(z.namelist())==6
+        assert json.loads(z.read("repetir-edicion-pdf/layout.json"))==data
+    p.locator("#close").click()
+    p.locator("#example").select_option("3")
+    expect(p.locator(".page")).to_have_count(6)
+    p.locator("#templateBtn").click()
+    p.locator("#patternFile").set_input_files(path)
+    expect(p.locator("#patternText")).to_contain_text("tamaños")
+    expect(p.locator("#applyPattern")).not_to_be_visible()
+    p.locator("#patternClose").click()
+    p.reload()
+    p.wait_for_selector(".page")
+    p.locator("#note").fill("Conservar mi corrección.")
+    p.locator("#note").press("Enter")
+    p.locator("#drafts summary").click()
+    p.once("dialog",lambda d:d.accept())
+    saved=click_download(p,"#saveDraft","borrador.json")
+    assert json.loads(saved.read_bytes())=={"schema":"trazo-notes/1",
+        "steps":[{"text":"Conservar mi corrección.","key":""}]}
+    p.reload()
+    p.wait_for_selector(".page")
+    p.locator("#note").fill("Paso adicional.")
+    p.locator("#note").press("Enter")
+    p.once("dialog",lambda d:d.accept())
+    p.locator("#draftFile").set_input_files(saved)
+    expect(p.locator(".pending")).to_have_count(1)
+    assert p.locator(".step textarea").first.input_value()=="Paso adicional."
+    assert p.locator(".step textarea").last.input_value()=="Conservar mi corrección."
+    p.locator(".resolve").click()
+    p.locator("#build").click()
+    expect(p.locator("#recipe")).to_be_disabled()
+    p.locator("#close").click()
+    p.locator(".step textarea").last.fill("archivo.pdf")
+    p.locator("#drafts summary").click()
+    p.locator("#saveDraft").click()
+    expect(p.locator("#message")).to_contain_text("paso 2")
+    p.reload()
+    p.wait_for_selector(".page")
+
+
 def app():
     with studio() as (p,ctx):
         assert p.locator(".page").count()==4
         p.screenshot(path=OUT/"mesa.png",full_page=True)
+        editing(p)
         p.locator("#mix").focus()
         p.keyboard.press("Enter")
         assert p.locator(".id b").all_text_contents()==["A1","B2","A2","B1"]

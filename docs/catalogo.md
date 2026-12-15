@@ -5,7 +5,7 @@ Los módulos se mantienen juntos para reutilizar las pruebas y el mismo motor de
 | Nº | Herramienta | Dónde usarla y qué comprobar |
 |---|---|---|
 | 01 | Grabador | Graba una ventana, detén y revisa. Edita cada cambio marcado. Importa controles de Windows cuando estén disponibles. |
-| 02 | Editor de escaneos | Abre los frentes y reversos, invierte, intercala, gira, arrastra, deshaz o guarda una copia. Comprueba las miniaturas y el informe. |
+| 02 | Editor de escaneos | Amplía las miniaturas, une, intercala, gira por pila, arrastra, selecciona por rango, deshaz y rehace. Guarda una plantilla para repetir con otros archivos. Comprueba el número de páginas omitidas y el informe. |
 | 03 | Verificador de habilidades | `python -m trazo check ejemplos/intercalar-escaneos` comprueba nombre, descripción, referencias locales en Markdown y ubicaciones de proyecto comunes. `python -m trazo probe-codex` prueba la detección de una copia temporal de ejemplo. |
 | 04 | Borrador de incidencia | En Más herramientas o con `python -m trazo issue`. Usa `python -m trazo reproduce --bug` para reproducir el fallo y quita la última opción para comprobar la corrección. Añade `--missing` para una pila incompleta. El informe es sintético. |
 | 05 | Corrección por tomas | En la secuencia pulsa + en el paso anterior al hueco y graba otra toma o abre un WebM o MP4 local. Usa Anotar aquí, completa el texto y pulsa Revisado. Vuelve al final cuando termines. Las tomas permanecen separadas. |
@@ -33,4 +33,4 @@ abril,3
 mayo,8
 ```
 
-Las marcas de tiempo y los enlaces a tomas sirven para revisar la sesión. Las guías excluyen los archivos de grabación. Las funciones que dependen de la sesión se pierden al cerrar la pestaña.
+Las marcas de tiempo y los enlaces a tomas sirven para revisar la sesión. Las guías excluyen los archivos de grabación. Al cerrar la pestaña se pierde la sesión. Puedes guardar los pasos y atajos en un borrador JSON. Las notas importadas siempre requieren revisión. Guarda la plantilla PDF por separado si quieres repetir la edición.

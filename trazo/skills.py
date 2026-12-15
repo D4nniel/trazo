@@ -6,6 +6,7 @@ import sys
 from pathlib import Path
 from urllib.parse import unquote, urlsplit
 from .privacy import suspicious
+from .replay import layout_order
 from zipfile import ZipFile, ZIP_DEFLATED
 
 import yaml
@@ -31,6 +32,11 @@ KEYS = {
     "rotate": "En la página elegida, activar «Girar» con Intro.",
     "remove": "En la página elegida, activar «Quitar» con Intro.",
     "undo": "Activar «Deshacer» con Intro.",
+    "redo": "Activar «Rehacer» con Intro.",
+    "range": "Activar «Elegir páginas» y escribir el orden. Confirmar con «Aplicar selección».",
+    "batch": "Elegir una pila en la barra de edición y activar el giro deseado.",
+    "append": "Activar «Unir A y B» para conservar el orden de cada archivo.",
+    "layout": "Activar «Abrir plantilla», revisar la vista de páginas y guardar una copia.",
     "demo": "Activar «Ejemplo» y elegir el tamaño de la prueba.",
 }
 
@@ -45,6 +51,27 @@ def clean(value, limit=360):
     return value.strip().replace("[", r"\[").replace("]", r"\]")
 
 
+def draft(data):
+    """Only text crosses sessions. Imported steps must be reviewed as manual notes."""
+    if (type(data) is not dict or set(data) != {"schema", "steps"}
+            or data["schema"] != "trazo-notes/1" or type(data["steps"]) is not list
+            or not 1 <= len(data["steps"]) <= 200):
+        raise ValueError("Usa un borrador de Trazo con entre 1 y 200 pasos.")
+    result = []
+    for index, row in enumerate(data["steps"], 1):
+        if (type(row) is not dict or set(row) != {"text", "key"}
+                or not all(type(v) is str for v in row.values())):
+            raise ValueError("El borrador solo admite pasos e instrucciones de teclado.")
+        try:
+            for field, limit in (("text", 360), ("key", 250)):
+                if row[field].strip():
+                    clean(row[field], limit)
+        except ValueError:
+            raise ValueError(f"Revisa el texto o los datos privados del paso {index}.") from None
+        result.append({field: row[field].strip() for field in ("text", "key")})
+    return {"schema": "trazo-notes/1", "steps": result}
+
+
 def skill_files(spec):
     slug = spec["slug"]
     if len(slug) > 64 or not SLUG.fullmatch(slug) or PRIVATE.search(slug) or suspicious(slug):
@@ -52,7 +79,7 @@ def skill_files(spec):
     goal = clean(spec["goal"], 180)
     check = clean(spec["check"], 260)
     rows = spec["steps"]
-    if not spec.get("reviewed") or not 1 <= len(rows) <= 200 or any(x.get("pending") for x in rows):
+    if spec.get("reviewed") is not True or not 1 <= len(rows) <= 200 or any(x.get("pending") for x in rows):
         raise ValueError("Revisa entre 1 y 200 pasos. Resuelve primero todos los cambios dudosos.")
     steps = []
     keys = []
@@ -76,10 +103,19 @@ def skill_files(spec):
     rules = [x for x in codes if x not in ("front", "back", "demo", "export")]
     auto = (spec.get("recipe") is True and rules in (["reverse"], ["direct"])
             and all(code == "export" for code in codes[codes.index(rules[0])+1:]))
-    if spec.get("recipe") and not auto:
-        raise ValueError("La repetición PDF requiere solo entradas, una intercalación y la salida.")
+    layout = spec.get("layout") if spec.get("recipe") is True else None
     files = {}
-    if auto:
+    if layout is not None:
+        counts=spec["counts"]
+        order=layout_order(layout,counts)
+        if "note" in codes or order!=spec.get("result"):
+            raise ValueError("Revisa la plantilla. Las notas y acciones externas requieren una guía manual.")
+        auto=True
+        files["layout.json"]=json.dumps(layout,ensure_ascii=True,indent=2).encode()
+        params=["anversos"]+(["reversos"] if len(counts)==2 else [])+["salida"]
+    elif spec.get("recipe") and not auto:
+        raise ValueError("La repetición PDF requiere solo entradas, una intercalación y la salida.")
+    elif auto:
         params = list(dict.fromkeys(["anversos", "reversos", "salida", *params]))
     needs = ", ".join("{{"+x+"}}" for x in params) or "Confirmar con la persona el material de entrada."
     body = [f"# {goal}", "## Entradas", needs,
@@ -89,13 +125,26 @@ def skill_files(spec):
     if auto:
         option = " --direct" if "direct" in rules else ""
         direction = "ascendente" if option else "descendente"
+        instruction=f"Confirma que las dos pilas tengan igual número de páginas, con los reversos en orden {direction}. "
+        command='python scripts/replay.py "{{anversos}}" "{{reversos}}" "{{salida}}"'+option
+        if layout is not None:
+            dimensions=" y ".join(str(n) for n in counts)
+            mode=layout["mode"]
+            detail={"positions":f"Exige los mismos tamaños de entrada de la demostración ({dimensions} páginas). "
+                                f"Comprueba las {len(order)} páginas de salida. Se omiten {sum(counts)-len(order)} de las originales.",
+                    "reverse":"Usa pilas iguales y reversos descendentes.",
+                    "direct":"Usa pilas iguales y reversos ascendentes.",
+                    "append":"Conserva el orden completo de los archivos de entrada."}[mode]
+            instruction=("Revisa [la plantilla](layout.json). Reproduce el resultado final de la edición en una sola pasada. "
+                         "No vuelvas a aplicar los pasos manuales sobre la salida. "+detail+" ")
+            command='python scripts/replay.py "{{anversos}}" '+('"{{reversos}}" ' if len(counts)==2 else '')+'"{{salida}}" --layout layout.json'
         body += ["## Repetición local",
-                 f"Confirma que las dos pilas tengan igual número de páginas, con los reversos en orden {direction}. "
+                 instruction+
                  "Usa una ruta de salida nueva. Comprueba que los documentos sean escaneos de confianza sin firmas ni campos activos. "
                  "Revisa [el programa](scripts/replay.py) y [las dependencias](scripts/requirements.txt). "
                  "Con Python 3.12 y las dependencias ya instaladas, desde la carpeta de la habilidad ejecuta una sola vez el siguiente comando. "
                  "Sustituye las variables mediante argumentos separados y evita interpolar valores en una consola.",
-                 chr(96)*3+"text\n"+'python scripts/replay.py "{{anversos}}" "{{reversos}}" "{{salida}}"'+option+"\n"+chr(96)*3,
+                 chr(96)*3+"text\n"+command+"\n"+chr(96)*3,
                  "El programa reabre la salida en memoria y compara orientación, enlaces y huellas visuales de cada página. "
                  "Un código de salida distinto de cero requiere revisión. Mantén intactos ambos originales."]
         files["scripts/replay.py"] = (ROOT/"replay.py").read_bytes()

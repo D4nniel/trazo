@@ -20,6 +20,12 @@ with TemporaryDirectory() as d:
     run("check","ejemplos/intercalar-escaneos")
     run("replay","ejemplos/6/anversos.pdf","ejemplos/6/reversos.pdf","copia.pdf")
     run("compare","copia.pdf","ejemplos/6/copia.pdf")
+    run("replay","ejemplos/incompleto/anversos.pdf","ejemplos/incompleto/reversos.pdf","falta.pdf",expected=2)
+    for size, expected in [(4, 0), (6, 2)]:
+        run("replay",f"ejemplos/{size}/anversos.pdf",f"ejemplos/{size}/reversos.pdf",f"seleccion-{size}.pdf",
+            "--layout","ejemplos/seleccion.json",expected=expected)
+    assert (Path(d)/"seleccion-4.pdf").is_file()
+    assert all(not (Path(d)/name).exists() for name in ("falta.pdf", "seleccion-6.pdf"))
     run("reproduce","--bug",expected=1)
     run("reproduce")
     run("reproduce","--missing","--bug",expected=1)
