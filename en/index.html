@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; script-src 'self'; img-src 'self'; base-uri 'none'; object-src 'none'; form-action 'none'; connect-src 'none'; worker-src 'none'">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>SKILL.md generator for Codex in your browser | Trazo</title>
+<meta name="description" content="Turn written steps into a reusable Codex skill. Review and download a SKILL.md in your browser for free. No sign-up or API keys required.">
+<link rel="canonical" href="https://d4nniel.github.io/trazo/en/">
+<link rel="alternate" hreflang="es" href="https://d4nniel.github.io/trazo/">
+<link rel="alternate" hreflang="en" href="https://d4nniel.github.io/trazo/en/">
+<link rel="alternate" hreflang="x-default" href="https://d4nniel.github.io/trazo/">
+<link rel="icon" type="image/svg+xml" href="../mark.svg">
+<link rel="stylesheet" href="../studio.css">
+<script defer src="../guide.js"></script>
+</head>
+<body>
+<a href="#tool" class="skip">Skip to tool</a>
+<header><div class="wrap nav">
+<a class="brand" href="../en/"><img src="../mark.svg" alt="" width="35" height="35">Trazo</a>
+<nav aria-label="Tools"><a href="../en/" aria-current="page">Skill builder</a><a href="../en/pdf/">Scan order</a></nav>
+<div class="links"><a href="../" class="lang" hreflang="es" aria-label="Español"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h11 M8 2v3 M5 8l6 6 M12 5Q10 14 3 17 M12 21l5-13 5 13 M14 17h6"></path></svg>ES</a>
+<a class="git" href="https://github.com/D4nniel/trazo" rel="noreferrer">GitHub <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5 M6 5h13v13"></path></svg></a></div>
+</div></header>
+<main id="tool" class="wrap">
+<div class="intro">
+ <div><h1>Turn your steps into a <span>SKILL.md</span></h1><p>Describe a task, review the instructions and download a reusable Codex skill.</p></div>
+ <span class="local"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M6 10h12v11H6z M8 10V7a4 4 0 0 1 8 0v3 M12 14v3"></path></svg>Processed locally</span>
+</div>
+<noscript>Enable JavaScript to use the local controls.</noscript>
+
+<section class="duo">
+ <section class="panel edit" aria-labelledby="editing">
+  <div class="panel-head"><h2 id="editing"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="m4 16 11-11 4 4-11 11H4z M13 7l4 4"></path></svg>Your workflow</h2>
+   <button class="text" id="clear" type="button">Clear</button></div>
+  <div class="fields">
+   <div class="presets"><span>Examples</span>
+    <button data-preset="docs" aria-pressed="true">Review a README</button>
+    <button data-preset="pdf" aria-pressed="false">Check a PDF</button>
+   </div>
+   <label for="slug">Skill name</label>
+   <input id="slug" maxlength="64" placeholder="check-guide" autocomplete="off" autocapitalize="none" spellcheck="false">
+   <label for="goal">When to use it</label>
+   <textarea id="goal" maxlength="440" rows="2" autocomplete="off" spellcheck="false" placeholder="Use this when…"></textarea>
+   <div class="labelrow"><label for="steps">Steps</label><span>One per line · <span id="counter">0</span>/30</span></div>
+   <textarea id="steps" maxlength="7500" rows="5" autocomplete="off" spellcheck="false" placeholder="Write the first action and press Enter…"></textarea>
+   <label for="test">How to verify the outcome</label>
+   <textarea id="test" maxlength="360" rows="2" autocomplete="off" spellcheck="false" placeholder="State what must be true…"></textarea>
+   <p class="hint"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M6 10h12v11H6z M8 10V7a4 4 0 0 1 8 0v3 M12 14v3"></path></svg>Avoid private data. Use placeholders such as {{file}}.</p>
+  </div>
+ </section>
+ <section class="panel output" aria-labelledby="preview">
+  <div class="panel-head"><h2 id="preview"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3h10l4 4v14H5zM14 3v6h5 M8 13h8 M8 17h6"></path></svg>SKILL.md</h2>
+   <button class="small" id="copy" disabled><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4h10v14H9z M5 7H3v14h11v-1"></path></svg><span>Copy</span></button>
+  </div>
+  <div id="source" class="source" tabindex="0" aria-label="Markdown preview"></div>
+  <div class="actionarea">
+   <p id="alert" role="status" class="warning" hidden></p>
+   <label class="consent"><input type="checkbox" autocomplete="off" id="reviewed"><span>I reviewed the steps and checked for private information.</span></label>
+   <button id="download" class="cta" disabled><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12 M7 10l5 5 5-5 M4 15v5h16v-5"></path></svg>Download SKILL.md</button>
+   <p id="notice" role="status">The file contains Markdown instructions.</p>
+  </div>
+ </section>
+</section>
+<section class="learn" id="install">
+ <h2>Use your skill in Codex</h2>
+ <ol>
+  <li><strong>Create a folder</strong><p>In your project root, create <code id="folder">.agents/skills/</code></p></li>
+  <li><strong>Save the file</strong><p>Place SKILL.md in that folder. Check that the folder name matches the file header.</p></li>
+  <li><strong>Try a simple case</strong><p>Open the project in Codex and invoke <code id="invoke">$skill</code> on sample data. Check the result.</p></li>
+ </ol>
+ <a class="inline" href="https://developers.openai.com/codex/skills" rel="noreferrer">Codex skills documentation <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5 M6 5h13v13"></path></svg></a>
+</section>
+<section class="project">
+ <div><div class="eyebrow">TRAZO &nbsp; / &nbsp; 0.2.0</div>
+ <h2>From a demonstration to a reusable guide</h2>
+ <p>Run Trazo locally to record a window, mask sensitive regions and mark changes. Review actions before exporting the guide. PDF templates replay supported edits on other scans.</p></div>
+ <div class="projectLinks"><a class="cta" href="https://github.com/D4nniel/trazo/releases/tag/v0.2.0" rel="noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="m4 7 8-4 8 4v10l-8 4-8-4z M4 7l8 4 8-4M12 11v10"></path></svg>Get the local version</a>
+ <a class="codeLink" href="https://github.com/D4nniel/trazo" rel="noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="m12 2 3.1 6.45 7 1-5.1 5 1.2 7-6.2-3.3-6.2 3.3 1.2-7-5.1-5 7-1Z"></path></svg>Star on GitHub</a></div>
+</section>
+<section class="policy">
+<details><summary>Privacy and limitations</summary>
+<p>These tools run in this tab. Trazo does not send your input to a server or add analytics. GitHub Pages logs visitors’ IP addresses. Avoid personal information and credentials. Review downloads before sharing. The builder never executes instructions and the calculator never opens your documents. <a href="https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages" rel="noreferrer">GitHub Pages information</a></p>
+</details>
+<details><summary>How do I report a problem?</summary>
+<p>Describe what you did with fictional examples, what you expected and what happened. Omit documents, credentials and private screenshots. Public reports are visible to everyone. <a href="https://github.com/D4nniel/trazo/issues/new/choose" rel="noreferrer">Issues on GitHub</a></p>
+</details>
+</section>
+</main>
+<footer class="wrap"><span>Independent open-source project</span><a href="../LICENSE.txt">MIT</a><a href="https://github.com/D4nniel/trazo/actions/workflows/ci.yml" rel="noreferrer">Tests</a><a href="https://github.com/D4nniel/trazo/blob/main/SECURITY.md" rel="noreferrer">Security</a></footer>
+</body>
+</html>

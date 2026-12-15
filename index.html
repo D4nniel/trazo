@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; script-src 'self'; img-src 'self'; base-uri 'none'; object-src 'none'; form-action 'none'; connect-src 'none'; worker-src 'none'">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>Generador de SKILL.md para Codex en el navegador | Trazo</title>
+<meta name="description" content="Convierte una lista de pasos en una habilidad para Codex. Escribe, revisa y descarga tu SKILL.md gratis, sin registro ni claves de API.">
+<link rel="canonical" href="https://d4nniel.github.io/trazo/">
+<link rel="alternate" hreflang="es" href="https://d4nniel.github.io/trazo/">
+<link rel="alternate" hreflang="en" href="https://d4nniel.github.io/trazo/en/">
+<link rel="alternate" hreflang="x-default" href="https://d4nniel.github.io/trazo/">
+<link rel="icon" type="image/svg+xml" href="./mark.svg">
+<link rel="stylesheet" href="./studio.css">
+<script defer src="./guide.js"></script>
+</head>
+<body>
+<a href="#tool" class="skip">Saltar al editor</a>
+<header><div class="wrap nav">
+<a class="brand" href="./"><img src="./mark.svg" alt="" width="35" height="35">Trazo</a>
+<nav aria-label="Herramientas"><a href="./" aria-current="page">Crear habilidad</a><a href="./pdf/">Ordenar escaneos</a></nav>
+<div class="links"><a href="./en/" class="lang" hreflang="en" aria-label="English"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h11 M8 2v3 M5 8l6 6 M12 5Q10 14 3 17 M12 21l5-13 5 13 M14 17h6"></path></svg>EN</a>
+<a class="git" href="https://github.com/D4nniel/trazo" rel="noreferrer">GitHub <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5 M6 5h13v13"></path></svg></a></div>
+</div></header>
+<main id="tool" class="wrap">
+<div class="intro">
+ <div><h1>Convierte tus pasos en un <span>SKILL.md</span></h1><p>Escribe una tarea, revisa las instrucciones y descarga una habilidad para Codex.</p></div>
+ <span class="local"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M6 10h12v11H6z M8 10V7a4 4 0 0 1 8 0v3 M12 14v3"></path></svg>Procesamiento local</span>
+</div>
+<noscript>Activa JavaScript para usar los controles locales.</noscript>
+
+<section class="duo">
+ <section class="panel edit" aria-labelledby="editing">
+  <div class="panel-head"><h2 id="editing"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="m4 16 11-11 4 4-11 11H4z M13 7l4 4"></path></svg>Tu procedimiento</h2>
+   <button class="text" id="clear" type="button">Limpiar</button></div>
+  <div class="fields">
+   <div class="presets"><span>Ejemplos</span>
+    <button data-preset="docs" aria-pressed="true">Revisar un README</button>
+    <button data-preset="pdf" aria-pressed="false">Validar un PDF</button>
+   </div>
+   <label for="slug">Nombre de la habilidad</label>
+   <input id="slug" maxlength="64" placeholder="revisar-guia" autocomplete="off" autocapitalize="none" spellcheck="false">
+   <label for="goal">Cuándo usarla</label>
+   <textarea id="goal" maxlength="440" rows="2" autocomplete="off" spellcheck="false" placeholder="Úsala cuando…"></textarea>
+   <div class="labelrow"><label for="steps">Pasos</label><span>Uno por línea · <span id="counter">0</span>/30</span></div>
+   <textarea id="steps" maxlength="7500" rows="5" autocomplete="off" spellcheck="false" placeholder="Escribe la primera acción y pulsa Intro…"></textarea>
+   <label for="test">Cómo comprobar el resultado</label>
+   <textarea id="test" maxlength="360" rows="2" autocomplete="off" spellcheck="false" placeholder="Qué tiene que cumplirse…"></textarea>
+   <p class="hint"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M6 10h12v11H6z M8 10V7a4 4 0 0 1 8 0v3 M12 14v3"></path></svg>Evita datos privados. Usa parámetros como {{archivo}}.</p>
+  </div>
+ </section>
+ <section class="panel output" aria-labelledby="preview">
+  <div class="panel-head"><h2 id="preview"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3h10l4 4v14H5zM14 3v6h5 M8 13h8 M8 17h6"></path></svg>SKILL.md</h2>
+   <button class="small" id="copy" disabled><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4h10v14H9z M5 7H3v14h11v-1"></path></svg><span>Copiar</span></button>
+  </div>
+  <div id="source" class="source" tabindex="0" aria-label="Vista previa de Markdown"></div>
+  <div class="actionarea">
+   <p id="alert" role="status" class="warning" hidden></p>
+   <label class="consent"><input type="checkbox" autocomplete="off" id="reviewed"><span>Revisé los pasos y comprobé que no incluyen datos privados.</span></label>
+   <button id="download" class="cta" disabled><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12 M7 10l5 5 5-5 M4 15v5h16v-5"></path></svg>Descargar SKILL.md</button>
+   <p id="notice" role="status">El archivo contiene instrucciones en Markdown.</p>
+  </div>
+ </section>
+</section>
+<section class="learn" id="install">
+ <h2>Cómo usar tu habilidad en Codex</h2>
+ <ol>
+  <li><strong>Crea una carpeta</strong><p>Desde la raíz del proyecto crea <code id="folder">.agents/skills/</code></p></li>
+  <li><strong>Guarda el archivo</strong><p>Coloca SKILL.md dentro de esa carpeta. Comprueba que el nombre coincida con la cabecera.</p></li>
+  <li><strong>Prueba un caso sencillo</strong><p>Abre el proyecto en Codex e invoca <code id="invoke">$skill</code> con datos ficticios. Revisa el resultado.</p></li>
+ </ol>
+ <a class="inline" href="https://developers.openai.com/codex/skills" rel="noreferrer">Documentación de habilidades de Codex <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5 M6 5h13v13"></path></svg></a>
+</section>
+<section class="project">
+ <div><div class="eyebrow">TRAZO &nbsp; / &nbsp; 0.2.0</div>
+ <h2>De una demostración a una guía reutilizable</h2>
+ <p>En la aplicación local puedes grabar una ventana, cubrir zonas sensibles y marcar cambios. Revisa las acciones antes de exportar la guía. Las plantillas PDF repiten ediciones compatibles en otros escaneos.</p></div>
+ <div class="projectLinks"><a class="cta" href="https://github.com/D4nniel/trazo/releases/tag/v0.2.0" rel="noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="m4 7 8-4 8 4v10l-8 4-8-4z M4 7l8 4 8-4M12 11v10"></path></svg>Ver la versión local</a>
+ <a class="codeLink" href="https://github.com/D4nniel/trazo" rel="noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="m12 2 3.1 6.45 7 1-5.1 5 1.2 7-6.2-3.3-6.2 3.3 1.2-7-5.1-5 7-1Z"></path></svg>Guardar en GitHub</a></div>
+</section>
+<section class="policy">
+<details><summary>Privacidad y límites</summary>
+<p>Estos controles trabajan en la pestaña. Trazo no envía tus entradas a ningún servidor ni usa analítica propia. GitHub Pages registra la IP al visitar el sitio. Evita datos personales y credenciales. Revisa los archivos antes de compartirlos. El generador no ejecuta instrucciones y el calculador no abre documentos. <a href="https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages" rel="noreferrer">Información de GitHub Pages</a></p>
+</details>
+<details><summary>¿Cómo reportar un problema?</summary>
+<p>Describe qué hiciste con los ejemplos ficticios, qué esperabas y qué pasó. No incluyas documentos, credenciales ni capturas privadas. Los informes públicos son visibles para otras personas. <a href="https://github.com/D4nniel/trazo/issues/new/choose" rel="noreferrer">Ver incidencias en GitHub</a></p>
+</details>
+</section>
+</main>
+<footer class="wrap"><span>Proyecto independiente de código abierto</span><a href="./LICENSE.txt">MIT</a><a href="https://github.com/D4nniel/trazo/actions/workflows/ci.yml" rel="noreferrer">Pruebas</a><a href="https://github.com/D4nniel/trazo/blob/main/SECURITY.md" rel="noreferrer">Seguridad</a></footer>
+</body>
+</html>
