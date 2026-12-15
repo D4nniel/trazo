@@ -5,7 +5,13 @@
 
 **Enseña una tarea una vez. Repite el procedimiento con otro expediente.** Trazo permite ordenar un escaneo, revisar las operaciones y convertirlas en una habilidad portátil. Funciona en tu equipo, sin cuenta de proveedor ni llamadas a modelos.
 
-Versión preliminar 0.2.0 · [Pruebas automáticas](https://github.com/D4nniel/trazo/actions/workflows/ci.yml) · [Proponer un caso reproducible](https://github.com/D4nniel/trazo/issues/new/choose)
+**Prueba Trazo en tu navegador** · [Crear un SKILL.md](https://d4nniel.github.io/trazo/) · [Calcular el orden de un escaneo a doble cara](https://d4nniel.github.io/trazo/pdf/)
+
+**English** · [Skill builder](https://d4nniel.github.io/trazo/en/) · [Scan order calculator](https://d4nniel.github.io/trazo/en/pdf/)
+
+Prueba los ejemplos sin cuenta ni instalación. Los campos se procesan en tu navegador. Usa datos ficticios y revisa la vista previa antes de descargar. La grabación y la edición de PDF se realizan en la aplicación local.
+
+[Descargar la versión preliminar 0.2.0](https://github.com/D4nniel/trazo/releases/tag/v0.2.0) · [Pruebas automáticas](https://github.com/D4nniel/trazo/actions/workflows/ci.yml) · [Proponer un caso reproducible](https://github.com/D4nniel/trazo/issues/new/choose)
 
 **Qué se puede repetir.** Una selección de páginas, giros y el orden de uno o dos PDF se convierten en una plantilla. Para enseñar una tarea de otra aplicación puedes grabar una ventana, marcar momentos y exportar instrucciones revisadas. Las acciones externas requieren intervención humana. Los ejemplos usan datos ficticios.
 

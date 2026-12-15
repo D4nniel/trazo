@@ -5,7 +5,13 @@
 
 **Teach a task once. Repeat it on another set of scans.** Trazo lets you reorder a scanned document, review the steps and turn them into a portable skill. The workflow runs locally without a provider account or model requests.
 
-Preview 0.2.0 · [Automated checks](https://github.com/D4nniel/trazo/actions/workflows/ci.yml) · [Suggest a reproducible case](https://github.com/D4nniel/trazo/issues/new/choose)
+**Español** · [Crear un SKILL.md](https://d4nniel.github.io/trazo/) · [Calcular el orden de un escaneo a doble cara](https://d4nniel.github.io/trazo/pdf/)
+
+**Try Trazo in your browser** · [Skill builder](https://d4nniel.github.io/trazo/en/) · [Scan order calculator](https://d4nniel.github.io/trazo/en/pdf/)
+
+Try the examples without installing anything or signing up. Your browser processes the fields locally. Use sample data and review the preview before downloading. Recording and PDF editing run in the local app.
+
+[Download preview 0.2.0](https://github.com/D4nniel/trazo/releases/tag/v0.2.0) · [Automated checks](https://github.com/D4nniel/trazo/actions/workflows/ci.yml) · [Suggest a reproducible case](https://github.com/D4nniel/trazo/issues/new/choose)
 
 **What can be replayed.** Turn page selections, rotations and ordering across one or two PDFs into a template. For other apps, record a window, mark important moments and export reviewed instructions. External steps require human action. The sample inputs are fictional.
 
