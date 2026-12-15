@@ -146,3 +146,10 @@ footer span{margin-right:auto}
  footer span{width:100%}footer{gap:12px}
 }
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+
+nav a{text-align:center}
+@media(min-width:791px) and (max-width:960px){nav{gap:16px}.nav{gap:21px}.links{gap:12px}}
+@media(max-width:440px){nav a{font-size:13px;line-height:1.25}}
+.learn .portable{display:flex;align-items:center;gap:15px;flex-wrap:wrap;margin-top:22px}
+.learn .portable a{font-weight:600;text-decoration:underline;text-underline-offset:3px}
+.learn .portable a:first-child{color:#155943}
