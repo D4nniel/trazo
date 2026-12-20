@@ -20,6 +20,17 @@ Los ejemplos web se pueden probar sin instalación ni cuenta. La edición se pro
 <!-- check: duplex -->
 ## Usar Trazo Duplex en Codex
 
+Puedes elegir la habilidad suelta o el complemento de escritorio. Para instalar el complemento, revisa el [catálogo de Trazo](https://github.com/D4nniel/trazo/tree/codex) y la guía de privacidad incluida. Usa una CLI de Codex con `codex plugin add`. La descarga consulta GitHub y añade el catálogo a tu configuración. El programa de PDF necesita Python 3.12 y las dependencias indicadas más abajo.
+
+```sh
+codex plugin marketplace add D4nniel/trazo --ref codex
+codex plugin add trazo-duplex@trazo-tools
+```
+
+En una conversación local nueva selecciona Trazo Duplex y pide la prueba con datos ficticios. La guía del catálogo explica cómo quitar el complemento.
+
+### Instalar solo la habilidad
+
 Revisa [la habilidad](skills/trazo-duplex/SKILL.md) y [su programa](skills/trazo-duplex/scripts/duplex.py) en la rama principal. Puedes pedirle a Codex que use `$skill-installer` para instalar la carpeta `skills/trazo-duplex` del repositorio `D4nniel/trazo`. También puedes copiar esa carpeta completa a `.agents/skills/` de tu proyecto. La versión 0.2.0 es anterior a esta carpeta.
 
 > Usa `$trazo-duplex` para comprobar mis dos pilas de escaneos. El primer reverso corresponde a la última hoja. Muéstrame las parejas previstas antes de crear una copia nueva.

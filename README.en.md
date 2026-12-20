@@ -19,6 +19,17 @@ The web examples work without an account or installation. Your browser handles t
 <!-- check: duplex -->
 ## Use Trazo Duplex in Codex
 
+Choose the standalone skill or the desktop plugin. To install the plugin, review the [Trazo catalog](https://github.com/D4nniel/trazo/tree/codex) and the included privacy guide. Use a Codex CLI with `codex plugin add`. This downloads from GitHub and adds the catalog to your configuration. The PDF runner requires Python 3.12 and the dependencies listed below.
+
+```sh
+codex plugin marketplace add D4nniel/trazo --ref codex
+codex plugin add trazo-duplex@trazo-tools
+```
+
+In a new local chat, select Trazo Duplex and ask for the synthetic test. The catalog guide explains how to remove the plugin.
+
+### Install only the skill
+
 Review [the skill](skills/trazo-duplex/SKILL.md) and [its runner](skills/trazo-duplex/scripts/duplex.py) on the main branch. Ask Codex to use `$skill-installer` to install `skills/trazo-duplex` from `D4nniel/trazo`. You can also copy that entire directory into your project's `.agents/skills/` folder. Release 0.2.0 predates this directory.
 
 > Use `$trazo-duplex` to check my two scan stacks. The first back belongs to the last sheet. Show the proposed pairs before creating a new copy.
