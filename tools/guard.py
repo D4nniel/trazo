@@ -24,6 +24,7 @@ ROOT=Path(__file__).resolve().parents[1]
 DENY_NAME=re.compile(r"(?i)(?:^\.env|private|secret|credentials?|\.npmrc|\.pypirc|~$|id_rsa|\.key|\.pem|\.p12|\.pfx|\.log|\.har)")
 ALLOW_PATH=re.compile(r"(?:trazo/(?:web/)?[\w.-]+\.(?:js|css|html|svg|py)|"
                       r"tests/[\w.-]+\.py|tools/[\w.-]+\.py|windows/(?:Controles\.cs|build\.cmd)|"
+                      r"skills/trazo-duplex/(?:LICENSE|SKILL\.md|agents/openai\.yaml|scripts/(?:duplex\.py|replay\.py|requirements\.txt))|"
                       r"\.github/(?:workflows/ci\.yml|ISSUE_TEMPLATE/bug\.md|dependabot\.yml)|"
                       r"README(?:\.en)?\.md|SECURITY\.md|CONTRIBUTING\.md|LICENSE|"
                       r"docs/[\w.-]+\.md|requirements(?:-test)?\.txt|\.gitignore|\.gitattributes|Abrir Trazo\.cmd)")
@@ -61,6 +62,14 @@ def index():
         if int(git("cat-file","-s",obj.decode()))>512000:
             raise ValueError("Archivo demasiado grande.")
         files[name]=git("cat-file","blob",obj.decode())
+    folder="skills/trazo-duplex/"
+    required={"LICENSE","SKILL.md","agents/openai.yaml","scripts/duplex.py","scripts/replay.py","scripts/requirements.txt"}
+    if {n[len(folder):] for n in files if n.startswith(folder)}!=required:
+        raise ValueError("Revisa los archivos de la habilidad.")
+    if (files[folder+"LICENSE"]!=files["LICENSE"] or
+            files[folder+"scripts/replay.py"]!=files["trazo/replay.py"] or
+            files[folder+"scripts/requirements.txt"].splitlines()!=files["requirements.txt"].splitlines()[:3]):
+        raise ValueError("Revisa la copia portátil de la habilidad.")
     return files
 
 

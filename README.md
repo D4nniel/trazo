@@ -3,17 +3,35 @@
 
 [Español](README.md) · [English](README.en.md) · [Seguridad](SECURITY.md) · [Contribuir](CONTRIBUTING.md)
 
-**Enseña una tarea una vez. Repite el procedimiento con otro expediente.** Trazo permite ordenar un escaneo, revisar las operaciones y convertirlas en una habilidad portátil. Funciona en tu equipo, sin cuenta de proveedor ni llamadas a modelos.
+**Graba una tarea y conviértela en una guía o un SKILL.md.** Si tu escáner separa los anversos y los reversos, Trazo también puede intercalarlos, verificar la copia y reutilizar el orden con otro lote.
 
-**Prueba Trazo en tu navegador** · [Crear un SKILL.md](https://d4nniel.github.io/trazo/) · [Calcular el orden de un escaneo a doble cara](https://d4nniel.github.io/trazo/pdf/)
+| Prueba ahora | Qué puedes comprobar |
+|---|---|
+| [Grabador de ventana](https://d4nniel.github.io/trazo/grabador/) | Salta al segundo paso de la muestra. Verás por qué se bloquea la entrega si falta un reverso. Puedes revisar los siete pasos sin compartir tu pantalla. |
+| [Editor PDF](https://d4nniel.github.io/trazo/editor/#es) | Intercala 1, 3, 5 con 6, 4, 2. Simula una cara ausente, vuelve a colocarla y guarda la regla. |
+| [Crear una habilidad](https://d4nniel.github.io/trazo/) · [Calcular el orden](https://d4nniel.github.io/trazo/pdf/) | Escribe un procedimiento desde cero o calcula la secuencia sin abrir ningún documento. |
 
-**English** · [Skill builder](https://d4nniel.github.io/trazo/en/) · [Scan order calculator](https://d4nniel.github.io/trazo/en/pdf/)
+**English** · [PDF editor](https://d4nniel.github.io/trazo/editor/#en) · [Skill builder](https://d4nniel.github.io/trazo/en/) · [Scan order calculator](https://d4nniel.github.io/trazo/en/pdf/)
 
-Prueba los ejemplos sin cuenta ni instalación. Los campos se procesan en tu navegador. Usa datos ficticios y revisa la vista previa antes de descargar. La grabación y la edición de PDF se realizan en la aplicación local.
+Los ejemplos web se pueden probar sin instalación ni cuenta. La edición se procesa en el navegador. GitHub Pages puede registrar tu visita. Usa documentos de confianza y evita mostrar datos privados. El video marca cambios visuales. Revisa cada instrucción antes de usarla. La repetición automática se limita a las operaciones PDF compatibles.
 
-[Descargar la versión preliminar 0.2.0](https://github.com/D4nniel/trazo/releases/tag/v0.2.0) · [Pruebas automáticas](https://github.com/D4nniel/trazo/actions/workflows/ci.yml) · [Proponer un caso reproducible](https://github.com/D4nniel/trazo/issues/new/choose)
+[Descargar la aplicación local 0.2.0](https://github.com/D4nniel/trazo/releases/tag/v0.2.0) · [Pruebas automáticas](https://github.com/D4nniel/trazo/actions/workflows/ci.yml) · [Proponer un caso reproducible](https://github.com/D4nniel/trazo/issues/new/choose)
 
-**Qué se puede repetir.** Una selección de páginas, giros y el orden de uno o dos PDF se convierten en una plantilla. Para enseñar una tarea de otra aplicación puedes grabar una ventana, marcar momentos y exportar instrucciones revisadas. Las acciones externas requieren intervención humana. Los ejemplos usan datos ficticios.
+<!-- check: duplex -->
+## Usar Trazo Duplex en Codex
+
+Revisa [la habilidad](skills/trazo-duplex/SKILL.md) y [su programa](skills/trazo-duplex/scripts/duplex.py) en la rama principal. Puedes pedirle a Codex que use `$skill-installer` para instalar la carpeta `skills/trazo-duplex` del repositorio `D4nniel/trazo`. También puedes copiar esa carpeta completa a `.agents/skills/` de tu proyecto. La versión 0.2.0 es anterior a esta carpeta.
+
+> Usa `$trazo-duplex` para comprobar mis dos pilas de escaneos. El primer reverso corresponde a la última hoja. Muéstrame las parejas previstas antes de crear una copia nueva.
+
+Para probar sin agente, abre la raíz de este repositorio con un entorno virtual de Python 3.12 activado. La instalación de dependencias consulta PyPI. La prueba usa solo PDF ficticios temporales y comprueba que no se sobrescriba una copia ni se acepte una pila incompleta.
+
+```sh
+python -m pip install --only-binary=:all: -r skills/trazo-duplex/scripts/requirements.txt
+python -I -B skills/trazo-duplex/scripts/duplex.py --self-test
+```
+
+El resultado esperado es `self_test_passed` con la secuencia 1 a 6. Puedes usar la plantilla del editor web con `--layout`. Sin `--out` se muestran los recuentos y las parejas de ejemplo. Comprueba que cada cara pertenece a la hoja correcta.
 
 <!-- check: setup -->
 ## Inicio rápido

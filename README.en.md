@@ -3,17 +3,34 @@
 
 [Español](README.md) · [English](README.en.md) · [Security](SECURITY.md) · [Contributing](CONTRIBUTING.md)
 
-**Teach a task once. Repeat it on another set of scans.** Trazo lets you reorder a scanned document, review the steps and turn them into a portable skill. The workflow runs locally without a provider account or model requests.
+**Record a task and turn it into a guide or a SKILL.md file.** If your scanner saves fronts and backs separately, Trazo can also interleave them, verify the copy and reuse the order on another batch.
 
-**Español** · [Crear un SKILL.md](https://d4nniel.github.io/trazo/) · [Calcular el orden de un escaneo a doble cara](https://d4nniel.github.io/trazo/pdf/)
+| Try it now | What to check |
+|---|---|
+| [Screen recorder in Spanish](https://d4nniel.github.io/trazo/grabador/) | Jump to step two to see why one missing back blocks the export. Review all seven steps without sharing your screen. |
+| [Editor PDF en español](https://d4nniel.github.io/trazo/editor/#es) · [Crear una habilidad](https://d4nniel.github.io/trazo/) · [Calcular el orden](https://d4nniel.github.io/trazo/pdf/) | The Spanish editions of the tools below. |
+| [PDF editor](https://d4nniel.github.io/trazo/editor/#en) | Interleave 1, 3, 5 with 6, 4, 2. Simulate a missing side, restore it and save the reusable rule. |
+| [Skill builder](https://d4nniel.github.io/trazo/en/) · [Scan order calculator](https://d4nniel.github.io/trazo/en/pdf/) | Write a procedure from scratch or check a page sequence without opening a document. |
 
-**Try Trazo in your browser** · [Skill builder](https://d4nniel.github.io/trazo/en/) · [Scan order calculator](https://d4nniel.github.io/trazo/en/pdf/)
+The web examples work without an account or installation. Your browser handles the editing locally. GitHub Pages may log the visit. Use trusted documents and keep private information out of view. The recorder marks visual changes. Review each instruction before use. Automatic replay covers supported PDF operations.
 
-Try the examples without installing anything or signing up. Your browser processes the fields locally. Use sample data and review the preview before downloading. Recording and PDF editing run in the local app.
+[Download local app 0.2.0](https://github.com/D4nniel/trazo/releases/tag/v0.2.0) · [Automated checks](https://github.com/D4nniel/trazo/actions/workflows/ci.yml) · [Suggest a reproducible case](https://github.com/D4nniel/trazo/issues/new/choose)
 
-[Download preview 0.2.0](https://github.com/D4nniel/trazo/releases/tag/v0.2.0) · [Automated checks](https://github.com/D4nniel/trazo/actions/workflows/ci.yml) · [Suggest a reproducible case](https://github.com/D4nniel/trazo/issues/new/choose)
+<!-- check: duplex -->
+## Use Trazo Duplex in Codex
 
-**What can be replayed.** Turn page selections, rotations and ordering across one or two PDFs into a template. For other apps, record a window, mark important moments and export reviewed instructions. External steps require human action. The sample inputs are fictional.
+Review [the skill](skills/trazo-duplex/SKILL.md) and [its runner](skills/trazo-duplex/scripts/duplex.py) on the main branch. Ask Codex to use `$skill-installer` to install `skills/trazo-duplex` from `D4nniel/trazo`. You can also copy that entire directory into your project's `.agents/skills/` folder. Release 0.2.0 predates this directory.
+
+> Use `$trazo-duplex` to check my two scan stacks. The first back belongs to the last sheet. Show the proposed pairs before creating a new copy.
+
+To try it without an agent, run these commands from the root of this repository in an activated Python 3.12 virtual environment. Package installation contacts PyPI. The test uses temporary synthetic PDFs and checks that an existing copy and an incomplete stack both stop the operation.
+
+```sh
+python -m pip install --only-binary=:all: -r skills/trazo-duplex/scripts/requirements.txt
+python -I -B skills/trazo-duplex/scripts/duplex.py --self-test
+```
+
+Expect `self_test_passed` and the sequence 1 through 6. Pass a web editor template with `--layout`. Omit `--out` to preview counts and example pairs. Check the actual sheets to confirm the sides belong together.
 
 <!-- check: setup -->
 ## Quick start
