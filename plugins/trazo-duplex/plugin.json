@@ -1,0 +1,46 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "trazo-duplex",
+  "version": "0.1.0",
+  "description": "Pair separately scanned fronts and backs, preview the order and save a checked local PDF copy.",
+  "author": {
+    "name": "Trazo contributors",
+    "url": "https://github.com/D4nniel/trazo"
+  },
+  "homepage": "https://d4nniel.github.io/trazo/editor/",
+  "repository": "https://github.com/D4nniel/trazo",
+  "license": "MIT",
+  "keywords": [
+    "pdf",
+    "scanning",
+    "duplex",
+    "interleave",
+    "escaneo"
+  ],
+  "extensions": {
+    "com.openai": {
+      "requires_local_executor": true,
+      "interface": {
+        "displayName": "Trazo Duplex",
+        "shortDescription": "Interleave scanned fronts and backs in one PDF",
+        "longDescription": "Preview sheet pairs, rotate either stack and save a new local PDF. Reuse an interleaving template from the Trazo editor. Requires Python 3.12 and three PDF and imaging packages. Use trusted scans with a back for every front. Up to 250 pages in total.",
+        "developerName": "Trazo contributors",
+        "category": "Productivity",
+        "capabilities": [
+          "Read",
+          "Write"
+        ],
+        "websiteURL": "https://d4nniel.github.io/trazo/editor/",
+        "supportURL": "https://github.com/D4nniel/trazo/issues",
+        "defaultPrompt": [
+          "Run the built-in test using only synthetic pages.",
+          "Preview both pairing orders for my front and back scans before creating a copy.",
+          "Comprueba el orden de mis escaneos con la plantilla del editor antes de guardar una copia."
+        ],
+        "brandColor": "#FF7656",
+        "composerIcon": "./assets/mark.svg",
+        "logo": "./assets/mark.svg"
+      }
+    }
+  }
+}

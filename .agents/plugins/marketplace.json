@@ -1,0 +1,20 @@
+{
+  "name": "trazo-tools",
+  "interface": {
+    "displayName": "Trazo"
+  },
+  "plugins": [
+    {
+      "name": "trazo-duplex",
+      "source": {
+        "source": "local",
+        "path": "./plugins/trazo-duplex"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Productivity"
+    }
+  ]
+}

@@ -1,0 +1,3 @@
+interface:
+  display_name: "Trazo Duplex"
+  short_description: "Pair front and back scans into one verified PDF"
