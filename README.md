@@ -1,6 +1,8 @@
 <!-- check: intro -->
 # Trazo
 
+[![Pruebas automáticas](https://github.com/D4nniel/trazo/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/D4nniel/trazo/actions/workflows/ci.yml)
+
 [Español](README.md) · [English](README.en.md) · [Seguridad](SECURITY.md) · [Contribuir](CONTRIBUTING.md) · [Cambios](CHANGELOG.md)
 
 *Trazo turns a window recording into a reviewed SKILL.md, and interleaves two-sided scans without uploading them. The full guide in English is linked above.*
@@ -142,6 +144,11 @@ python -m tests.browser
 python -m tests.handoff
 python -m tests.capture
 ```
+
+<!-- check: maintenance -->
+## Mantenimiento
+
+[D4nniel](https://github.com/D4nniel) es responsable principal de Trazo. Publica las versiones, revisa incidencias y propuestas, y atiende los [avisos privados de seguridad](SECURITY.md). Las propuestas pasan por las [pruebas automáticas](https://github.com/D4nniel/trazo/actions/workflows/ci.yml) y los cambios quedan en el [historial](CHANGELOG.md). Dependabot revisa las dependencias cada semana y propone las correcciones de seguridad en cuanto se conocen.
 
 <!-- check: license -->
 ## Distribución

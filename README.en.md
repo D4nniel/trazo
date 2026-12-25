@@ -1,6 +1,8 @@
 <!-- check: intro -->
 # Trazo
 
+[![Automated checks](https://github.com/D4nniel/trazo/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/D4nniel/trazo/actions/workflows/ci.yml)
+
 [Español](README.md) · [English](README.en.md) · [Security](SECURITY.md) · [Contributing](CONTRIBUTING.md) · [Changelog](CHANGELOG.md)
 
 **Record a task and turn it into a guide or a SKILL.md file.** If your scanner saves fronts and backs separately, Trazo can also interleave them, verify the copy and reuse the order on another batch.
@@ -139,6 +141,11 @@ python -m tests.browser
 python -m tests.handoff
 python -m tests.capture
 ```
+
+<!-- check: maintenance -->
+## Maintenance
+
+[D4nniel](https://github.com/D4nniel) is the primary maintainer of Trazo, and handles releases, issues, pull requests and [private security reports](SECURITY.md). Pull requests run the [automated checks](https://github.com/D4nniel/trazo/actions/workflows/ci.yml), and changes are recorded in the [changelog](CHANGELOG.md). Dependabot reviews the dependencies every week and proposes security fixes as soon as they are known.
 
 <!-- check: license -->
 ## Distribution
