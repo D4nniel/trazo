@@ -1,5 +1,18 @@
 # Privacidad y seguridad
 
+## Avisar de una vulnerabilidad / Report a vulnerability
+
+Abre la [pestaña Security de GitHub](https://github.com/D4nniel/trazo/security) y pulsa **Report a vulnerability**. El informe es privado. Evita publicar los detalles en una incidencia. Indica la versión, los pasos y el efecto observado con un archivo ficticio.
+
+Open the [Security tab on GitHub](https://github.com/D4nniel/trazo/security) and select **Report a vulnerability**. The report is private. Please avoid public issues for this. Include the version, the steps and the observed effect with a fictional file.
+
+| Versión / Version | Recibe correcciones / Supported |
+|---|---|
+| 0.3.x | Sí / Yes |
+| 0.2.x y anteriores / and earlier | No. Actualiza a la última / Please update |
+
+Los cambios de seguridad se anotan en [CHANGELOG.md](CHANGELOG.md).
+
 ## Antes de grabar
 
 Usa datos ficticios y ventanas que puedas compartir. Cierra notificaciones y gestores de contraseñas. Evita escribir credenciales durante una toma. Solicita permiso a las personas involucradas. El selector solo admite pestañas o ventanas identificables. Seleccionar una ventana de navegador puede captar otras pestañas que abras dentro de esa misma ventana. Para una sola página, selecciona la pestaña concreta.
@@ -16,6 +29,6 @@ Usa datos ficticios y ventanas que puedas compartir. Cierra notificaciones y ges
 
 ## Mantenimiento
 
-Mantén navegador, Python y dependencias actualizados. Antes de difundir una versión, revisa el índice, los cambios y los archivos de distribución. El verificador local inspecciona el índice actual, sin cubrir el historial de Git ni todos los formatos posibles de secreto. El flujo de GitHub usa permisos de lectura, acciones fijadas a commits y ejemplos sintéticos.
+Mantén navegador, Python y dependencias actualizados. Antes de difundir una versión, revisa el índice, los cambios y los archivos de distribución. El verificador local inspecciona el índice actual, sin cubrir el historial de Git ni todos los formatos posibles de secreto. El flujo de GitHub usa permisos de lectura, acciones fijadas a commits y ejemplos sintéticos. Las dependencias del programa portátil se fijan en [un solo archivo](skills/trazo-duplex/scripts/requirements.txt) que usan la aplicación, las pruebas y cada habilidad exportada.
 
-Si sospechas una filtración, deja de compartir y revoca o rota las credenciales afectadas desde el proveedor. Usa el canal privado de seguridad del repositorio cuando esté habilitado. Evita publicar información confidencial en incidencias. Informa con datos ficticios, versión y efecto observable.
+Si sospechas una filtración, deja de compartir y revoca o rota las credenciales afectadas desde el proveedor. Avisa por el formulario privado enlazado al inicio.

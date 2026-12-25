@@ -1,0 +1,63 @@
+name: "Experiencia con Trazo / Usage feedback"
+description: "Comparte qué funcionó o dónde te detuviste. Tell us what worked or where you got stuck."
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Informe público y voluntario.** GitHub mostrará tu usuario. Elige un título breve sobre la tarea y evita nombres, rutas, archivos, capturas, grabaciones y datos de cuenta. Puedes cerrar sin enviar.
+
+        **Optional public report.** GitHub will show your username. Give the task a short title. Omit names, paths, files, screenshots, recordings and account details. You can close this form without submitting.
+  - type: dropdown
+    id: tool
+    attributes:
+      label: "Herramienta / Tool"
+      options:
+        - "Editor PDF / PDF editor"
+        - "Grabador / Recorder"
+        - "Trazo Duplex en Codex / Trazo Duplex in Codex"
+        - "Generador de SKILL.md / Skill builder"
+        - "Orden de escaneos / Scan order calculator"
+        - "Trazo local / Desktop app"
+        - "Otra / Other"
+    validations:
+      required: true
+  - type: dropdown
+    id: context
+    attributes:
+      label: "Tipo de prueba / Type of use"
+      options:
+        - "Solo el ejemplo / Sample only"
+        - "Primera tarea propia / First real task"
+        - "Uso repetido en tareas propias / Repeated use for real tasks"
+        - "Intento de instalación o inicio / Tried to install or start"
+        - "Prueba interna del proyecto / Internal project check"
+    validations:
+      required: true
+  - type: dropdown
+    id: result
+    attributes:
+      label: "Resultado / Outcome"
+      options:
+        - "No pude empezar / Could not start"
+        - "Me detuve durante la tarea / Stopped partway"
+        - "Obtuve un resultado incorrecto / Wrong result"
+        - "Terminé con correcciones / Finished with corrections"
+        - "Terminé sin correcciones / Finished without corrections"
+        - "No lo comprobé / Did not check"
+    validations:
+      required: true
+  - type: textarea
+    id: observation
+    attributes:
+      label: "Paso concreto / Specific step"
+      description: "Describe la tarea y qué ocurrió con un ejemplo ficticio. Describe the task and what happened using a fictional example."
+      placeholder: "¿Qué esperabas y qué viste? What did you expect and what did you see?"
+    validations:
+      required: true
+  - type: checkboxes
+    id: public-review
+    attributes:
+      label: "Revisión / Review"
+      options:
+        - label: "Entiendo que el informe será público y omití datos privados y adjuntos. I understand the report will be public and I left out private data and attachments."
+          required: true
