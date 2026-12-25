@@ -4,7 +4,9 @@ import json
 import secrets
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from io import BytesIO
+from socket import SHUT_WR
 from threading import Lock, Timer
+from time import monotonic
 import webbrowser
 from .examples import stacks
 from .incident import report
@@ -104,6 +106,24 @@ class Handler(BaseHTTPRequestHandler):
         self.request.settimeout(40)
         super().setup()
 
+    def drain(self):
+        """Discard an unread body. Closing with pending data makes Windows drop the answer."""
+        left, end = 2*1024*1024, monotonic()+2
+        try:
+            self.connection.settimeout(1)
+            self.connection.shutdown(SHUT_WR)
+            while left > 0 and monotonic() < end:
+                chunk = self.rfile.read1(65536)
+                if not chunk:
+                    break
+                left -= len(chunk)
+        except OSError:
+            pass
+
+    def refuse(self, status):
+        self.send_error(status)
+        self.drain()
+
     def do_GET(self):
         if self.headers.get("Host") != self.server.host or self.path not in STATIC:
             return self.send_error(404)
@@ -118,9 +138,9 @@ class Handler(BaseHTTPRequestHandler):
                 self.headers.get("Origin") != "http://"+self.server.host or
                 self.headers.get("X-Trazo") != self.server.token or
                 self.headers.get_content_type() != "application/json" or not self.path.startswith("/api/")):
-            return self.send_error(403)
+            return self.refuse(403)
         if self.headers.get("Transfer-Encoding") or len(self.headers.get_all("Content-Length",[])) != 1:
-            return self.send_error(400)
+            return self.refuse(400)
         self.connection.settimeout(40)
         try:
             size = int(self.headers.get("Content-Length","0"))
@@ -143,6 +163,8 @@ class Handler(BaseHTTPRequestHandler):
                 message = str(exc)[:220]
             data = {"error": message}
         self.send_data(json.dumps(data, ensure_ascii=False).encode(), "application/json", status)
+        if status != 200:
+            self.drain()
 
 
 def create_server(port=0):

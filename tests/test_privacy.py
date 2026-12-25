@@ -1,7 +1,9 @@
 import json
 from http.client import HTTPConnection
 from io import BytesIO
+from socket import MSG_PEEK, create_connection
 from threading import Thread
+from time import sleep
 import unittest
 from zipfile import ZipFile
 from trazo.server import create_server
@@ -32,6 +34,25 @@ class Privacy(unittest.TestCase):
             self.assertEqual({s.split("/",1)[1] for s in f.namelist()},
                 {"SKILL.md","guia.md","teclado.md","scripts/replay.py","scripts/requirements.txt"})
             self.assertFalse(any(b"NEVER_INCLUDE" in f.read(n) for n in f.namelist()))
+
+    def test_rejections_reach_the_client(self):
+        # Closing with unread data made Windows drop the answer now and then.
+        with create_server() as server:
+            Thread(target=server.serve_forever,daemon=True).start()
+            valid=(f"Origin: http://{server.host}\r\nX-Trazo: {server.token}\r\n"
+                   "Content-Type: application/json\r\nContent-Length: 524289\r\n")
+            try:
+                for status,host,headers in [(403,"example.org","Content-Length: 4\r\n"),
+                                            (400,server.host,valid),(400,server.host,valid+"Content-Length: 4\r\n")]:
+                    with self.subTest(status=status), create_connection(server.server_address,timeout=4) as c:
+                        c.sendall(f"POST /api/skill HTTP/1.1\r\nHost: {host}\r\n{headers}\r\n".encode())
+                        c.recv(1,MSG_PEEK)  # The answer is out. The body arrives late.
+                        sleep(.1)
+                        c.sendall(b"{}  ")
+                        sleep(.1)
+                        self.assertEqual(c.recv(4096).split()[1],str(status).encode())
+            finally:
+                server.shutdown()
 
     def test_same_origin_restrictions(self):
         with create_server() as server:
