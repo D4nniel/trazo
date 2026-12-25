@@ -9,14 +9,18 @@ Comprobaciones internas en Windows 10 de 64 bits, Python 3.12 y Chrome de escrit
 | Caso | Qué se observó |
 |---|---|
 | Memoria al leer un PDF | Al decodificar 19 MB de datos ASCII85, pypdf 7.4.0 los aceptó y reservó 1795 MB. La versión 7.4.2 los rechazó tras reservar 57 MB. Un PDF con objetos comprimidos llega a ese código al abrirse en Trazo. |
+| Motor PDFium | pypdfium2 5.15.2 incluía PDFium 8149 y la 5.16.0 incluye la 8216. La [corrección de CVE-2026-153142](https://pdfium-review.googlesource.com/c/pdfium/+/165810), del 1 de diciembre, aparece en el historial de PDFium entre ambas. No se intentó reproducir el fallo. Todas las pruebas pasan con el motor nuevo. |
 | Regresión | `tests/test_pins.py` falla con el código y las versiones de la 0.2.0 y pasa con los de la 0.3.0. Abre un PDF de pocos KB con un límite reducido, sin gastar memoria. |
-| Una sola lista de dependencias | La aplicación, las pruebas y las habilidades exportadas instalan las mismas versiones. Las 64 variantes que guarda el editor web contienen pypdf 7.4.2. |
+| Una sola lista de dependencias | La aplicación, las pruebas y las habilidades exportadas instalan las mismas versiones. Las 64 variantes que guarda el editor web contienen pypdf 7.4.2 y pypdfium2 5.16.0. |
 | Pruebas unitarias | 25 pruebas correctas. También pasan el recorrido de la aplicación en Chrome, la repetición de los ZIP descargados, la grabación de una pestaña ficticia y la película de demostración. |
 | Respuestas de rechazo | En Windows, la aplicación cerraba la conexión sin leer el cuerpo de una solicitud rechazada. La respuesta se perdía entre el 0,1 % y el 4 % de las veces según el tamaño, también en la 0.2.0. La solicitud se rechazaba igualmente. Tras la corrección no se perdió ninguna en 15 913 intentos. `test_rejections_reach_the_client` falló en 12 de 12 ejecuciones sin ella y pasó en 12 de 12 con ella. |
 | Revisar pares | El editor web mostró la primera y la última hoja con lotes de 1, 2, 4 y 125 hojas. No hubo solicitudes de red durante la edición. |
 | Instalación de Trazo Duplex | El instalador `skills` 1.12.2 copió la habilidad en una carpeta vacía para Codex y Claude Code, y las dos copias pasaron su prueba. La CLI de Codex 0.180.0 instaló el complemento 0.1.1 en un perfil temporal, intercaló lotes de 8 y 20 páginas y lo desinstaló. |
 
-Queda un aviso abierto. Pillow 13.0.0 tiene una vulnerabilidad de severidad baja en `ImageMath` (CVE-2026-137940). Trazo no usa esa función. Se actualizará cuando se publique la versión 13.1.0, que la corrige.
+Quedan dos asuntos abiertos.
+
+- Pillow 13.0.0 tiene un fallo en `ImageMath` (CVE-2026-137940). Su proyecto lo califica de gravedad baja y GitHub, de media. Trazo no usa esa función. La corrección llegará con la versión 13.1.0, todavía sin publicar.
+- El editor web usa `@embedpdf/pdfium` 2.15.1, de septiembre de 2026, la última publicada. Es anterior a la corrección de CVE-2026-153142. Ese motor se ejecuta aislado en el navegador y sin permiso de red. Usa solo escaneos de confianza.
 
 ## Versión 0.2.0
 

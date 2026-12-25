@@ -145,7 +145,7 @@ python -m tests.capture
 <!-- check: maintenance -->
 ## Maintenance
 
-[D4nniel](https://github.com/D4nniel) is the primary maintainer of Trazo, and handles releases, issues, pull requests and [private security reports](SECURITY.md). Pull requests run the [automated checks](https://github.com/D4nniel/trazo/actions/workflows/ci.yml), and changes are recorded in the [changelog](CHANGELOG.md). Dependabot reviews the dependencies every week and proposes security fixes as soon as they are known.
+[D4nniel](https://github.com/D4nniel) is the primary maintainer of Trazo, and handles releases, issues, pull requests and [private security reports](SECURITY.md). Pull requests run the [automated checks](https://github.com/D4nniel/trazo/actions/workflows/ci.yml), and changes are recorded in the [changelog](CHANGELOG.md). Dependabot reviews the dependencies every week and proposes new versions.
 
 <!-- check: license -->
 ## Distribution

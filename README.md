@@ -148,7 +148,7 @@ python -m tests.capture
 <!-- check: maintenance -->
 ## Mantenimiento
 
-[D4nniel](https://github.com/D4nniel) es responsable principal de Trazo. Publica las versiones, revisa incidencias y propuestas, y atiende los [avisos privados de seguridad](SECURITY.md). Las propuestas pasan por las [pruebas automáticas](https://github.com/D4nniel/trazo/actions/workflows/ci.yml) y los cambios quedan en el [historial](CHANGELOG.md). Dependabot revisa las dependencias cada semana y propone las correcciones de seguridad en cuanto se conocen.
+[D4nniel](https://github.com/D4nniel) es responsable principal de Trazo. Publica las versiones, revisa incidencias y propuestas, y atiende los [avisos privados de seguridad](SECURITY.md). Las propuestas pasan por las [pruebas automáticas](https://github.com/D4nniel/trazo/actions/workflows/ci.yml) y los cambios quedan en el [historial](CHANGELOG.md). Dependabot revisa las dependencias cada semana y propone las versiones nuevas.
 
 <!-- check: license -->
 ## Distribución
