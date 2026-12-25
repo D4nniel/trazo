@@ -1,8 +1,27 @@
-# Evidencia de la versión preliminar 0.2.0
+# Evidencia de pruebas
 
-15 de diciembre de 2026, hora de Lima. Comprobaciones internas en Windows 10 de 64 bits, Python 3.12 y Chrome de escritorio. Entradas ficticias. Este registro mide comportamiento técnico. Faltan pilotos independientes, mediciones humanas de tiempos y validación con usuarios de lectores de pantalla.
+Comprobaciones internas en Windows 10 de 64 bits, Python 3.12 y Chrome de escritorio. Entradas ficticias. Este registro mide comportamiento técnico. Faltan pilotos independientes, mediciones humanas de tiempos y validación con usuarios de lectores de pantalla.
 
-## Pruebas repetibles
+## Versión 0.3.0
+
+25 de diciembre de 2026, hora de Lima.
+
+| Caso | Qué se observó |
+|---|---|
+| Memoria al leer un PDF | Al decodificar 19 MB de datos ASCII85, pypdf 7.4.0 los aceptó y reservó 1795 MB. La versión 7.4.2 los rechazó tras reservar 57 MB. Un PDF con objetos comprimidos llega a ese código al abrirse en Trazo. |
+| Regresión | `tests/test_pins.py` falla con el código y las versiones de la 0.2.0 y pasa con los de la 0.3.0. Abre un PDF de pocos KB con un límite reducido, sin gastar memoria. |
+| Una sola lista de dependencias | La aplicación, las pruebas y las habilidades exportadas instalan las mismas versiones. Las 64 variantes que guarda el editor web contienen pypdf 7.4.2. |
+| Pruebas unitarias | 24 pruebas correctas. También pasan el recorrido de la aplicación en Chrome, la repetición de los ZIP descargados, la grabación de una pestaña ficticia y la película de demostración. |
+| Revisar pares | El editor web mostró la primera y la última hoja con lotes de 1, 2, 4 y 125 hojas. No hubo solicitudes de red durante la edición. |
+| Instalación de Trazo Duplex | El instalador `skills` 1.12.2 copió la habilidad en una carpeta vacía para Codex y Claude Code, y las dos copias pasaron su prueba. La CLI de Codex 0.180.0 instaló el complemento 0.1.1 en un perfil temporal, intercaló lotes de 8 y 20 páginas y lo desinstaló. |
+
+Queda un aviso abierto. Pillow 13.0.0 tiene una vulnerabilidad de severidad baja en `ImageMath` (CVE-2026-137940). Trazo no usa esa función. Se actualizará cuando se publique la versión 13.1.0, que la corrige.
+
+## Versión 0.2.0
+
+15 de diciembre de 2026, hora de Lima.
+
+### Pruebas repetibles
 
 | Caso | Qué se observó |
 |---|---|
@@ -32,7 +51,7 @@ python -m tests.film
 
 La última orden crea una demostración con el propio grabador en una pestaña aislada. Requiere FFmpeg con libx264. Las pruebas de captura usan la selección automática por título exclusiva del perfil de pruebas. En el estudio normal la persona elige y autoriza la fuente.
 
-## Estado de los asistentes
+### Estado de los asistentes
 
 | Cliente | Evidencia disponible | Pendiente |
 |---|---|---|
@@ -41,7 +60,7 @@ La última orden crea una demostración con el propio grabador en una pestaña a
 | Claude Code | Comprobación estática de ubicación habitual. | Detección y ejecución. |
 | Copilot | Comprobación estática de ubicación habitual. | Detección y ejecución. |
 
-## Trabajo sin conexión
+### Trabajo sin conexión
 
 Se usaron copias locales de dos aplicaciones públicas de prueba. Antes de cortar las solicitudes se esperó a que acabara la carga inicial. El recorrido local y el desconectado completaron las cuatro acciones de cada aplicación. En la primera prueba de Parcel Tide se interrumpió la carga tardía del icono. La revisión del momento del corte permitió separar esa carga del recorrido posterior.
 

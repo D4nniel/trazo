@@ -34,6 +34,14 @@ In a new local chat, select Trazo Duplex and ask for the synthetic test. The cat
 
 ### Install only the skill
 
+With Node.js installed, this command copies it into your project and asks which assistant to use. Installation was checked for the Codex and Claude Code folders.
+
+```sh
+npx skills add D4nniel/trazo --skill trazo-duplex
+```
+
+The [skills](https://github.com/vercel-labs/skills) installer is a third-party tool that sends anonymous install data. Set `DISABLE_TELEMETRY=1` to turn that off. You can also install without it.
+
 Review [the skill](skills/trazo-duplex/SKILL.md) and [its runner](skills/trazo-duplex/scripts/duplex.py) on the main branch. Ask Codex to use `$skill-installer` to install `skills/trazo-duplex` from `D4nniel/trazo`. You can also copy that entire directory into your project's `.agents/skills/` folder. It ships with release 0.3.0 and later.
 
 > Use `$trazo-duplex` to check my two scan stacks. The first back belongs to the last sheet. Show the proposed pairs before creating a new copy.

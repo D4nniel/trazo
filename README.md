@@ -37,6 +37,14 @@ En una conversación local nueva selecciona Trazo Duplex y pide la prueba con da
 
 ### Instalar solo la habilidad
 
+Con Node.js instalado, este comando la copia a tu proyecto y te pregunta para qué asistente. Se comprobó la instalación en las carpetas de Codex y de Claude Code.
+
+```sh
+npx skills add D4nniel/trazo --skill trazo-duplex
+```
+
+El instalador [skills](https://github.com/vercel-labs/skills) es de un tercero y envía datos anónimos de instalación. Define `DISABLE_TELEMETRY=1` si prefieres evitarlo. También puedes instalarla sin él.
+
 Revisa [la habilidad](skills/trazo-duplex/SKILL.md) y [su programa](skills/trazo-duplex/scripts/duplex.py) en la rama principal. Puedes pedirle a Codex que use `$skill-installer` para instalar la carpeta `skills/trazo-duplex` del repositorio `D4nniel/trazo`. También puedes copiar esa carpeta completa a `.agents/skills/` de tu proyecto. Está incluida desde la versión 0.3.0.
 
 > Usa `$trazo-duplex` para comprobar mis dos pilas de escaneos. El primer reverso corresponde a la última hoja. Muéstrame las parejas previstas antes de crear una copia nueva.
