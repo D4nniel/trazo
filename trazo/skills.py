@@ -12,6 +12,9 @@ from zipfile import ZipFile, ZIP_DEFLATED
 import yaml
 
 ROOT = Path(__file__).resolve().parent
+# The only pinned list for the portable runner. The app, CI and every exported
+# skill read this file, so one dependency update reaches all of them.
+RUNNER_LIST = ROOT.parent / "skills/trazo-duplex/scripts/requirements.txt"
 SLUG = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*")
 PRIVATE = re.compile(r"(?i)(?:[a-z]:[\\/]|[/\\]{2}|/(?:home|users|tmp|mnt|var)/|"
                      r"[\w.+-]+@[\w.-]+\.\w+|\b(?:https?|file):|"
@@ -148,7 +151,7 @@ def skill_files(spec):
                  "El programa reabre la salida en memoria y compara orientación, enlaces y huellas visuales de cada página. "
                  "Un código de salida distinto de cero requiere revisión. Mantén intactos ambos originales."]
         files["scripts/replay.py"] = (ROOT/"replay.py").read_bytes()
-        files["scripts/requirements.txt"] = b"pypdf==7.4.0\npypdfium2==5.15.2\nPillow==13.0.0\n"
+        files["scripts/requirements.txt"] = RUNNER_LIST.read_bytes().replace(b"\r\n", b"\n")
     body += ["## Resultado y comprobación", check,
              "## Cuándo detenerse",
              "Detente si el destino es ambiguo, si falta un dato o si una comprobación falla. "

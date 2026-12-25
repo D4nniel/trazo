@@ -1,7 +1,14 @@
 version: 2
 updates:
+  # Follows the -r reference to the one list used by the app and the exported skills.
   - package-ecosystem: pip
     directory: /
+    schedule:
+      interval: weekly
+  # The installable Codex catalog lives on its own branch.
+  - package-ecosystem: pip
+    directory: /plugins/trazo-duplex/skills/trazo-duplex/scripts
+    target-branch: codex
     schedule:
       interval: weekly
   - package-ecosystem: github-actions

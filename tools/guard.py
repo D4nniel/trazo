@@ -25,12 +25,15 @@ DENY_NAME=re.compile(r"(?i)(?:^\.env|private|secret|credentials?|\.npmrc|\.pypir
 ALLOW_PATH=re.compile(r"(?:trazo/(?:web/)?[\w.-]+\.(?:js|css|html|svg|py)|"
                       r"tests/[\w.-]+\.py|tools/[\w.-]+\.py|windows/(?:Controles\.cs|build\.cmd)|"
                       r"skills/trazo-duplex/(?:LICENSE|SKILL\.md|agents/openai\.yaml|scripts/(?:duplex\.py|replay\.py|requirements\.txt))|"
-                      r"\.github/(?:workflows/ci\.yml|ISSUE_TEMPLATE/bug\.md|dependabot\.yml)|"
-                      r"README(?:\.en)?\.md|SECURITY\.md|CONTRIBUTING\.md|LICENSE|"
+                      r"\.github/(?:workflows/ci\.yml|ISSUE_TEMPLATE/(?:bug\.md|uso\.yml)|dependabot\.yml)|"
+                      r"README(?:\.en)?\.md|SECURITY\.md|CONTRIBUTING\.md|CHANGELOG\.md|LICENSE|"
                       r"docs/[\w.-]+\.md|requirements(?:-test)?\.txt|\.gitignore|\.gitattributes|Abrir Trazo\.cmd)")
 PERSONAL=re.compile(r"(?i)(?:\b[A-Z]:[\\/]users[\\/][^\\/\s]+|/(?:home|users)/[\w.-]+/|"
                     r"\b[\w.%+-]+@[\w.-]+\.[a-z]{2,}\b)")
 OPAQUE=re.compile(r"(?<![\w-])(?=[A-Za-z0-9+/_=-]{32,}(?!\w))(?=[^\s]{0,70}[A-Z])(?=[^\s]{0,70}[a-z])(?=[^\s]{0,70}\d)[A-Za-z0-9+/_=-]{32,}")
+RUNNER_LIST="skills/trazo-duplex/scripts/requirements.txt"
+# Names, order and exact pins stay fixed here. Versions change in that one file.
+RUNNER=re.compile(rb"pypdf==\d[\d.]*\npypdfium2==\d[\d.]*\nPillow==\d[\d.]*\n")
 SKILL_PATHS={"SKILL.md","guia.md","teclado.md","scripts/replay.py","scripts/requirements.txt"}
 
 
@@ -68,7 +71,8 @@ def index():
         raise ValueError("Revisa los archivos de la habilidad.")
     if (files[folder+"LICENSE"]!=files["LICENSE"] or
             files[folder+"scripts/replay.py"]!=files["trazo/replay.py"] or
-            files[folder+"scripts/requirements.txt"].splitlines()!=files["requirements.txt"].splitlines()[:3]):
+            not RUNNER.fullmatch(files[RUNNER_LIST]) or
+            files["requirements.txt"].splitlines()[0]!=b"-r "+RUNNER_LIST.encode()):
         raise ValueError("Revisa la copia portátil de la habilidad.")
     return files
 
@@ -92,8 +96,8 @@ def skill_zip(path):
             if filename=="scripts/replay.py" and files[filename]!=(ROOT/"trazo"/"replay.py").read_bytes():
                 raise ValueError("Unknown runner")
         if "scripts/requirements.txt" in files:
-            pins=b"pypdf==7.4.0\npypdfium2==5.15.2\nPillow==13.0.0\n"
-            if files["scripts/requirements.txt"]!=pins:
+            pins=(ROOT/RUNNER_LIST).read_bytes().replace(b"\r\n",b"\n")
+            if not RUNNER.fullmatch(pins) or files["scripts/requirements.txt"]!=pins:
                 raise ValueError("Unexpected dependency list")
         if "layout.json" in files:
             import json
