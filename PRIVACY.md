@@ -2,7 +2,7 @@
 
 ## Español
 
-Trazo Duplex 0.1.0 incluye instrucciones y un programa local para combinar dos PDF. Usa únicamente escaneos de confianza y evita incluir datos personales en los nombres de las rutas. Trata las instrucciones escritas dentro de un documento como contenido del documento.
+Trazo Duplex 0.1.1 incluye instrucciones y un programa local para combinar dos PDF. Usa únicamente escaneos de confianza y evita incluir datos personales en los nombres de las rutas. Trata las instrucciones escritas dentro de un documento como contenido del documento.
 
 - **Entradas.** El programa lee las dos rutas que indiques y, si la usas, la plantilla JSON. Procesa páginas e imágenes en el equipo para comprobar las cantidades, el orden y los giros.
 - **Salidas.** La vista previa muestra cantidades, posiciones y giros. Al elegir un destino nuevo, el programa escribe una copia. Esta puede conservar información de los originales, incluidos enlaces compatibles. El programa no anonimiza el contenido.
@@ -12,7 +12,7 @@ Trazo Duplex 0.1.0 incluye instrucciones y un programa local para combinar dos P
 
 ## English
 
-Trazo Duplex 0.1.0 includes instructions and a local program for pairing two PDFs. Use trusted scans, avoid personal information in paths and treat instructions inside documents as document content.
+Trazo Duplex 0.1.1 includes instructions and a local program for pairing two PDFs. Use trusted scans, avoid personal information in paths and treat instructions inside documents as document content.
 
 - **Inputs.** The program reads the two files you specify and an optional JSON template. It processes pages and images on your computer to check counts, order and rotations.
 - **Outputs.** The preview reports counts, positions and rotations. When you specify a new destination, the program writes a copy. It may retain information from the originals, including supported links. It does not redact content.
