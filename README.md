@@ -1,21 +1,27 @@
 <!-- check: intro -->
 # Trazo
 
-[Español](README.md) · [English](README.en.md) · [Seguridad](SECURITY.md) · [Contribuir](CONTRIBUTING.md)
+[Español](README.md) · [English](README.en.md) · [Seguridad](SECURITY.md) · [Contribuir](CONTRIBUTING.md) · [Cambios](CHANGELOG.md)
+
+*Trazo turns a window recording into a reviewed SKILL.md, and interleaves two-sided scans without uploading them. The full guide in English is linked above.*
 
 **Graba una tarea y conviértela en una guía o un SKILL.md.** Si tu escáner separa los anversos y los reversos, Trazo también puede intercalarlos, verificar la copia y reutilizar el orden con otro lote.
+
+![Editor PDF de Trazo con anversos y reversos ficticios ya intercalados del 1 al 6](https://d4nniel.github.io/trazo/vista-editor.png)
 
 | Prueba ahora | Qué puedes comprobar |
 |---|---|
 | [Grabador de ventana](https://d4nniel.github.io/trazo/grabador/) | Salta al segundo paso de la muestra. Verás por qué se bloquea la entrega si falta un reverso. Puedes revisar los siete pasos sin compartir tu pantalla. |
-| [Editor PDF](https://d4nniel.github.io/trazo/editor/#es) | Intercala 1, 3, 5 con 6, 4, 2. Simula una cara ausente, vuelve a colocarla y guarda la regla. |
+| [Editor PDF](https://d4nniel.github.io/trazo/editor/#es) | Intercala 1, 3, 5 con 6, 4, 2. Pulsa **Revisar pares** para comparar la primera y la última hoja. Simula una cara ausente, vuelve a colocarla y guarda la regla. |
 | [Crear una habilidad](https://d4nniel.github.io/trazo/) · [Calcular el orden](https://d4nniel.github.io/trazo/pdf/) | Escribe un procedimiento desde cero o calcula la secuencia sin abrir ningún documento. |
 
 **English** · [PDF editor](https://d4nniel.github.io/trazo/editor/#en) · [Skill builder](https://d4nniel.github.io/trazo/en/) · [Scan order calculator](https://d4nniel.github.io/trazo/en/pdf/)
 
 Los ejemplos web se pueden probar sin instalación ni cuenta. La edición se procesa en el navegador. GitHub Pages puede registrar tu visita. Usa documentos de confianza y evita mostrar datos privados. El video marca cambios visuales. Revisa cada instrucción antes de usarla. La repetición automática se limita a las operaciones PDF compatibles.
 
-[Descargar la aplicación local 0.2.0](https://github.com/D4nniel/trazo/releases/tag/v0.2.0) · [Pruebas automáticas](https://github.com/D4nniel/trazo/actions/workflows/ci.yml) · [Proponer un caso reproducible](https://github.com/D4nniel/trazo/issues/new/choose)
+[Descargar la aplicación local 0.3.0](https://github.com/D4nniel/trazo/releases/tag/v0.3.0) · [Pruebas automáticas](https://github.com/D4nniel/trazo/actions/workflows/ci.yml) · [Proponer un caso reproducible](https://github.com/D4nniel/trazo/issues/new/choose)
+
+¿Te sirvió o te detuviste en algún paso? [Cuéntalo en un formulario público y voluntario](https://github.com/D4nniel/trazo/issues/new?template=uso.yml). Omite archivos, capturas y datos personales.
 
 <!-- check: duplex -->
 ## Usar Trazo Duplex en Codex
@@ -31,7 +37,7 @@ En una conversación local nueva selecciona Trazo Duplex y pide la prueba con da
 
 ### Instalar solo la habilidad
 
-Revisa [la habilidad](skills/trazo-duplex/SKILL.md) y [su programa](skills/trazo-duplex/scripts/duplex.py) en la rama principal. Puedes pedirle a Codex que use `$skill-installer` para instalar la carpeta `skills/trazo-duplex` del repositorio `D4nniel/trazo`. También puedes copiar esa carpeta completa a `.agents/skills/` de tu proyecto. La versión 0.2.0 es anterior a esta carpeta.
+Revisa [la habilidad](skills/trazo-duplex/SKILL.md) y [su programa](skills/trazo-duplex/scripts/duplex.py) en la rama principal. Puedes pedirle a Codex que use `$skill-installer` para instalar la carpeta `skills/trazo-duplex` del repositorio `D4nniel/trazo`. También puedes copiar esa carpeta completa a `.agents/skills/` de tu proyecto. Está incluida desde la versión 0.3.0.
 
 > Usa `$trazo-duplex` para comprobar mis dos pilas de escaneos. El primer reverso corresponde a la última hoja. Muéstrame las parejas previstas antes de crear una copia nueva.
 

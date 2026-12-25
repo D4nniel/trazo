@@ -1,20 +1,24 @@
 <!-- check: intro -->
 # Trazo
 
-[Español](README.md) · [English](README.en.md) · [Security](SECURITY.md) · [Contributing](CONTRIBUTING.md)
+[Español](README.md) · [English](README.en.md) · [Security](SECURITY.md) · [Contributing](CONTRIBUTING.md) · [Changelog](CHANGELOG.md)
 
 **Record a task and turn it into a guide or a SKILL.md file.** If your scanner saves fronts and backs separately, Trazo can also interleave them, verify the copy and reuse the order on another batch.
+
+![Trazo PDF editor with fictional fronts and backs interleaved from 1 to 6](https://d4nniel.github.io/trazo/vista-editor.png)
 
 | Try it now | What to check |
 |---|---|
 | [Screen recorder in Spanish](https://d4nniel.github.io/trazo/grabador/) | Jump to step two to see why one missing back blocks the export. Review all seven steps without sharing your screen. |
 | [Editor PDF en español](https://d4nniel.github.io/trazo/editor/#es) · [Crear una habilidad](https://d4nniel.github.io/trazo/) · [Calcular el orden](https://d4nniel.github.io/trazo/pdf/) | The Spanish editions of the tools below. |
-| [PDF editor](https://d4nniel.github.io/trazo/editor/#en) | Interleave 1, 3, 5 with 6, 4, 2. Simulate a missing side, restore it and save the reusable rule. |
+| [PDF editor](https://d4nniel.github.io/trazo/editor/#en) | Interleave 1, 3, 5 with 6, 4, 2. Select **Check pairs** to compare the first and last sheets. Simulate a missing side, restore it and save the reusable rule. |
 | [Skill builder](https://d4nniel.github.io/trazo/en/) · [Scan order calculator](https://d4nniel.github.io/trazo/en/pdf/) | Write a procedure from scratch or check a page sequence without opening a document. |
 
 The web examples work without an account or installation. Your browser handles the editing locally. GitHub Pages may log the visit. Use trusted documents and keep private information out of view. The recorder marks visual changes. Review each instruction before use. Automatic replay covers supported PDF operations.
 
-[Download local app 0.2.0](https://github.com/D4nniel/trazo/releases/tag/v0.2.0) · [Automated checks](https://github.com/D4nniel/trazo/actions/workflows/ci.yml) · [Suggest a reproducible case](https://github.com/D4nniel/trazo/issues/new/choose)
+[Download local app 0.3.0](https://github.com/D4nniel/trazo/releases/tag/v0.3.0) · [Automated checks](https://github.com/D4nniel/trazo/actions/workflows/ci.yml) · [Suggest a reproducible case](https://github.com/D4nniel/trazo/issues/new/choose)
+
+Did it help, or did you get stuck? [Tell us in an optional public form](https://github.com/D4nniel/trazo/issues/new?template=uso.yml). Leave out files, screenshots and personal details.
 
 <!-- check: duplex -->
 ## Use Trazo Duplex in Codex
@@ -30,7 +34,7 @@ In a new local chat, select Trazo Duplex and ask for the synthetic test. The cat
 
 ### Install only the skill
 
-Review [the skill](skills/trazo-duplex/SKILL.md) and [its runner](skills/trazo-duplex/scripts/duplex.py) on the main branch. Ask Codex to use `$skill-installer` to install `skills/trazo-duplex` from `D4nniel/trazo`. You can also copy that entire directory into your project's `.agents/skills/` folder. Release 0.2.0 predates this directory.
+Review [the skill](skills/trazo-duplex/SKILL.md) and [its runner](skills/trazo-duplex/scripts/duplex.py) on the main branch. Ask Codex to use `$skill-installer` to install `skills/trazo-duplex` from `D4nniel/trazo`. You can also copy that entire directory into your project's `.agents/skills/` folder. It ships with release 0.3.0 and later.
 
 > Use `$trazo-duplex` to check my two scan stacks. The first back belongs to the last sheet. Show the proposed pairs before creating a new copy.
 
